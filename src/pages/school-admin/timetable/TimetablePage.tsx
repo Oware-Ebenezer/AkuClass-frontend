@@ -16,6 +16,8 @@ import type { SchoolSection } from '../../../types/student';
 import type { ClassTimetable } from '../../../types/timetable';
 import { TimetableEntryModal, type EditorState } from './TimetableEntryModal';
 import { TimetableMatrix } from './TimetableMatrix';
+import { PrintButton } from '../../../components/print/Print';
+import { TimetablePrint } from './TimetablePrint';
 
 export default function TimetablePage() {
   const [section, setSection] = useState<SchoolSection>('JHS');
@@ -40,7 +42,7 @@ export default function TimetablePage() {
       actions={<>
         <Button variant="surface"><Icon name="schedule" size={18} className="text-charcoal-muted" />Period Structure</Button>
         <Button variant="surface"><Icon name="picture_as_pdf" size={18} className="text-charcoal-muted" />Export Master</Button>
-        <Button variant="surface" onClick={() => window.print()}><Icon name="print" size={18} className="text-charcoal-muted" />Print Timetable</Button>
+        <PrintButton label="Print Timetable" disabled={!timetable} load={() => (timetable ? Promise.resolve(timetable) : Promise.reject(new Error()))} render={(t) => <TimetablePrint timetable={t} />} />
         <Button variant="primary" disabled={!timetable} onClick={() => setEditor({})}><Icon name="add" />Add Timetable Entry</Button>
       </>}
     >

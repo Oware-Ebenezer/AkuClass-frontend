@@ -5,6 +5,9 @@ import { Card } from '../../../../components/ui/Card';
 import { Icon } from '../../../../components/ui/Icon';
 import type { TeacherDetail } from '../../../../types/teacher';
 import { LevelBadge } from '../../../../components/ui/LevelBadge';
+import { PrintButton } from '../../../../components/print/Print';
+import { TeacherSchedulePrint } from './TeacherSchedulePrint';
+import { loadTeacherSchedule } from './teacherSchedule';
 
 export function TeacherHero({ teacher: t }: { teacher: TeacherDetail }) {
   const classTeacherOf = t.classes.filter((c) => c.is_class_teacher).map((c) => c.name).join(', ');
@@ -27,7 +30,9 @@ export function TeacherHero({ teacher: t }: { teacher: TeacherDetail }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="surface"><Icon name="print" size={18} className="text-charcoal-muted" />Print Schedule</Button>
+        <PrintButton label="Print Schedule"
+          load={() => loadTeacherSchedule(t)}
+          render={(schedule) => <TeacherSchedulePrint teacher={t} schedule={schedule} />} />
         <Button variant="primary"><Icon name="edit" size={18} />Edit Teacher</Button>
         <Button variant="icon" aria-label="More actions"><Icon name="more_vert" /></Button>
       </div>

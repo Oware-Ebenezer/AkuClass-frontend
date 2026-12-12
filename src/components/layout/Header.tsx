@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useSession } from '../../context/SessionContext';
 import { Icon } from '../ui/Icon';
 import { Avatar } from '../ui/Avatar';
@@ -30,10 +31,10 @@ export function Header({ onMenu }: { onMenu: () => void }) {
             className="h-10 w-56 rounded-lg bg-warm-100 pr-3 pl-9 text-xs placeholder:text-charcoal-muted focus:bg-white focus:outline-2 focus:outline-teal"
           />
         </label>
-        <button type="button" aria-label="Notifications" className="relative rounded-lg p-1 text-charcoal-muted hover:text-charcoal">
+        <Link to="/app/notifications" aria-label="Notifications" className="relative rounded-lg p-1 text-charcoal-muted hover:text-charcoal">
           <Icon name="notifications" size={24} />
           <span className="absolute top-1 right-1 size-2 rounded-full bg-orange" />
-        </button>
+        </Link>
         <div className="flex items-center gap-2">
           <Avatar name={user.fullName} src={user.avatarUrl} />
           <div className="hidden flex-col leading-tight md:flex">

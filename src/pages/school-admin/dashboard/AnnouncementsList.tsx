@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Badge, type BadgeTone } from '../../../components/ui/Badge';
 import { Card } from '../../../components/ui/Card';
 import { Button } from '../../../components/ui/Button';
@@ -13,6 +13,7 @@ const categoryStyle: Record<AnnouncementCategory, { label: string; icon: string;
 };
 
 export function AnnouncementsList({ items }: { items: Announcement[] }) {
+  const navigate = useNavigate();
   return (
     <Card className="space-y-4">
       <div className="flex items-center justify-between">
@@ -44,7 +45,7 @@ export function AnnouncementsList({ items }: { items: Announcement[] }) {
               </div>
               <div className="flex shrink-0 items-center gap-1 self-end sm:self-center">
                 <Button variant="icon" aria-label="Download attachment"><Icon name="download" size={18} /></Button>
-                <Button variant="icon" aria-label="View notice"><Icon name="visibility" size={18} /></Button>
+                <Button variant="icon" aria-label={`View ${a.title}`} onClick={() => navigate(`/app/announcements?announcement=${encodeURIComponent(a.id)}`)}><Icon name="visibility" size={18} /></Button>
               </div>
             </li>
           );

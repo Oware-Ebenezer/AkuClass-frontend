@@ -5,6 +5,8 @@ import { Icon } from '../../../../components/ui/Icon';
 import type { StudentDetail } from '../../../../types/student';
 import { SectionBadge } from '../../../../components/ui/SectionBadge';
 import { AccountStatusBadge } from '../../../../components/ui/AccountStatusBadge';
+import { PrintButton } from '../../../../components/print/Print';
+import { AcademicRecordPrint } from './AcademicRecordPrint';
 
 export function ProfileHeader({ student }: { student: StudentDetail }) {
   return (
@@ -31,7 +33,7 @@ export function ProfileHeader({ student }: { student: StudentDetail }) {
       <div className="flex flex-wrap items-center gap-2">
         <Button variant="primary"><Icon name="edit" size={18} />Edit Student</Button>
         <Button variant="surface">More Actions<Icon name="expand_more" size={18} className="text-charcoal-muted" /></Button>
-        <Button variant="icon" aria-label="Print academic record"><Icon name="print" /></Button>
+        <PrintButton iconOnly label="Print academic record" load={() => Promise.resolve(student)} render={(s) => <AcademicRecordPrint student={s} />} />
       </div>
     </Card>
   );

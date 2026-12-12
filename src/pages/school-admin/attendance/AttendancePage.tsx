@@ -19,6 +19,8 @@ import { AttendanceFilters } from './AttendanceFilters';
 import { AttendanceSummary } from './AttendanceSummary';
 import { AttendanceTable } from './AttendanceTable';
 import { EditRecordModal } from './EditRecordModal';
+import { PrintButton } from '../../../components/print/Print';
+import { AttendanceSheetPrint } from './AttendanceSheetPrint';
 
 const PAGE_SIZE = 12;
 
@@ -57,7 +59,7 @@ export default function AttendancePage() {
       description="View, verify, and manage daily class roll calls, arrival times, and absence excuses."
       actions={<>
         <Button variant="surface"><Icon name="download" size={18} className="text-charcoal-muted" />Export Register</Button>
-        <Button variant="surface"><Icon name="print" size={18} className="text-charcoal-muted" />Print Sheet</Button>
+        <PrintButton label="Print Sheet" disabled={!current} load={() => (current ? Promise.resolve(current) : Promise.reject(new Error()))} render={(session) => <AttendanceSheetPrint session={session} />} />
         <Button variant="primary"><Icon name="edit_calendar" />+ Take Roll Call</Button>
       </>}
     >

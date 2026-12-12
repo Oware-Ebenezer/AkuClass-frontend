@@ -33,3 +33,22 @@
 @layer base {
   body { @apply bg-warm-100 font-sans text-sm text-charcoal antialiased; }
 }
+
+/*
+ * Printing. Print buttons render a dedicated .print-document (components/print/Print.tsx) and put
+ * .printing-document on <body>; then only that document prints. Ctrl+P without a Print button
+ * falls back to the page content without the app chrome or controls.
+ */
+.print-document { display: none; }
+
+@page { size: A4 portrait; margin: 12mm; }
+@page landscape { size: A4 landscape; margin: 10mm; }
+
+@media print {
+  body { background: #fff; }
+  body.printing-document > :not(.print-document) { display: none !important; }
+  body.printing-document > .print-document { display: block; }
+  .print-landscape { page: landscape; }
+
+  body:not(.printing-document) :is(aside, header, button, nav[aria-label="Pagination"]) { display: none !important; }
+}

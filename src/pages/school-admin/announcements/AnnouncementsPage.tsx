@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '../../../components/layout/PageContainer';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
@@ -29,9 +30,14 @@ export default function AnnouncementsPage() {
   const [status, setStatus] = useState<AnnouncementStatus | ''>('');
   const [audience, setAudience] = useState<AnnouncementAudience | ''>('');
   const [page, setPage] = useState(1);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Other screens link here with ?announcement=<id> (open that notice) or ?new=1 (open the form).
+  const [query, setQuery] = useSearchParams();
+  const [selectedId, setSelectedId] = useState<string | null>(() => query.get('announcement'));
   const [version, setVersion] = useState(0);
-  const [editor, setEditor] = useState<FormEditor | null>(null);
+  const [editor, setEditor] = useState<FormEditor | null>(() => (query.get('new') === '1' ? {} : null));
+  useEffect(() => {
+    if (query.has('announcement') || query.has('new')) setQuery({}, { replace: true });
+  }, [query, setQuery]);
   const q = useDebouncedValue(search.trim(), 300);
 
   const params = useMemo<AnnouncementListParams>(() => ({ page, page_size: PAGE_SIZE, search: q || undefined, status: status || undefined, audience: audience || undefined }), [page, q, status, audience]);

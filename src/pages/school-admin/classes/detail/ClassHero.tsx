@@ -6,6 +6,10 @@ import { Icon } from '../../../../components/ui/Icon';
 import { useSession } from '../../../../context/SessionContext';
 import type { ClassDetail } from '../../../../types/class';
 import { ClassStatusBadge } from '../ClassStatusBadge';
+import { PrintButton } from '../../../../components/print/Print';
+import { listClassStudents } from '../../../../services/classService';
+import { fetchAllPages } from '../../../../utils/query';
+import { ClassRosterPrint } from './ClassRosterPrint';
 
 export function ClassHero({ cls }: { cls: ClassDetail }) {
   const { termName } = useSession();
@@ -27,7 +31,9 @@ export function ClassHero({ cls }: { cls: ClassDetail }) {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="surface"><Icon name="print" size={18} className="text-charcoal-muted" />Print Roster</Button>
+        <PrintButton label="Print Roster"
+          load={() => fetchAllPages((page, size) => listClassStudents(cls.id, { page, page_size: size }))}
+          render={(students) => <ClassRosterPrint cls={cls} students={students} />} />
         <Button variant="surface"><Icon name="download" size={18} className="text-charcoal-muted" />Export Data</Button>
         <Button variant="primary"><Icon name="edit" size={18} />Edit Class</Button>
       </div>
