@@ -8,12 +8,16 @@ import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
 import { LoadingState } from '../../../components/ui/LoadingState';
 import { Pagination } from '../../../components/ui/Pagination';
+import { PrintButton } from '../../../components/print/Print';
 import { DEFAULT_ACADEMIC_YEAR_ID } from '../../../constants/academicYears';
 import { useAsync } from '../../../hooks/useAsync';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { getClassOptions } from '../../../services/classService';
 import { getStudentSummary, listStudents } from '../../../services/studentService';
 import type { StudentListParams } from '../../../types/student';
+import { fetchAllPages } from '../../../utils/query';
+import { STATUS_LABEL } from '../../../constants/student';
+import { StudentRosterPrint } from './StudentRosterPrint';
 import { StudentFilters, type StudentFilterState } from './StudentFilters';
 import { StudentSummaryBand } from './StudentSummaryBand';
 import { StudentsTable } from './StudentsTable';
@@ -42,6 +46,13 @@ export default function StudentsPage() {
   const clear = () => { setFilters(initialFilters); setPage(1); };
   const change = (patch: Partial<StudentFilterState>) => { setFilters((f) => ({ ...f, ...patch })); setPage(1); };
 
+  const filterLabel = [
+    filters.school_section || 'All sections',
+    classOptions.find((c) => c.value === filters.class_id)?.label ?? 'all classes',
+    filters.status ? STATUS_LABEL[filters.status] : 'all statuses',
+    search ? `matching "${search}"` : '',
+  ].filter(Boolean).join(', ');
+
   const { data, error, loading, reload } = students;
   const rows = data && !error ? data.data : null;
 
@@ -52,7 +63,9 @@ export default function StudentsPage() {
       description="Manage student records, enrollment status, and class assignments."
       actions={<>
         <Button variant="surface"><Icon name="file_download" size={18} className="text-charcoal-muted" />Export CSV</Button>
-        <Button variant="surface"><Icon name="print" size={18} className="text-charcoal-muted" />Print Rosters</Button>
+        <PrintButton label="Print Rosters"
+          load={() => fetchAllPages((p, size) => listStudents({ ...params, page: p, page_size: size }))}
+          render={(rows) => <StudentRosterPrint students={rows} filterLabel={filterLabel} />} />
         <Button variant="primary"><Icon name="person_add" />+ Add Student</Button>
       </>}
     >
