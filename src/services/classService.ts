@@ -10,7 +10,7 @@ export async function listClasses(params: ClassListParams): Promise<PaginatedRes
   return apiGetPage<ClassListItem>(`/classes${toQuery(params)}`);
 }
 
-// Classes are academic-year aware (contract §16).
+// Classes are permanent; enrollments and class teachers are per academic year (docs/api-contract.md §9.7, §10.4).
 export async function getClassOptions(academicYearId: string): Promise<SchoolClass[]> {
   if (USE_FIXTURES) return (await import('./fixtures/students')).classesFixture;
   return (await apiGetPage<SchoolClass>(`/classes?page_size=100&academic_year_id=${encodeURIComponent(academicYearId)}`)).data;

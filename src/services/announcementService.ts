@@ -15,7 +15,7 @@ export async function getAnnouncement(id: string): Promise<AnnouncementDetail> {
   return apiGet<AnnouncementDetail>(`/announcements/${encodeURIComponent(id)}`);
 }
 
-// New announcements start as drafts; publishing is a separate call (contract section 22).
+// New announcements start as drafts; publishing is a separate call (docs/api-contract.md §10.10).
 export async function saveAnnouncement(id: string | null, payload: SaveAnnouncementPayload): Promise<AnnouncementListItem> {
   if (USE_FIXTURES) return (await fx()).saveAnnouncement(id, payload);
   return id ? apiPatch<AnnouncementListItem>(`/announcements/${encodeURIComponent(id)}`, payload) : apiPost<AnnouncementListItem>('/announcements', payload);

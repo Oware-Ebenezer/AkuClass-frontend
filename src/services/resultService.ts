@@ -10,8 +10,8 @@ export async function listResults(params: ResultListParams): Promise<PaginatedRe
   return apiGetPage<ResultRow>(`/results${toQuery(params)}`);
 }
 
-// NOT IN THE CONTRACT: class averages and the grade spread cannot be built from list counts.
-// Placeholder path until the backend decides; the screen still works if it fails.
+// GET /results/summary (docs/api-contract.md §10.8, §10.15). Response fields are still TBD (§18);
+// the screen still works if it fails.
 export async function getResultsSummary(ctx: ResultContext): Promise<ResultsSummary> {
   if (USE_FIXTURES) return (await fx()).resultsSummary(ctx);
   return apiGet<ResultsSummary>(`/results/summary${toQuery(ctx)}`);

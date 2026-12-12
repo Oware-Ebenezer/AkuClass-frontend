@@ -13,8 +13,7 @@ export async function getStudent(studentId: string): Promise<StudentDetail> {
   return apiGet<StudentDetail>(`/students/${encodeURIComponent(studentId)}`);
 }
 
-// NOT IN THE CONTRACT: the directory's summary band needs school-wide totals that
-// GET /students cannot supply. This path is a placeholder until the backend decides.
+// GET /students/summary (docs/api-contract.md §10.15). Response fields are still TBD (§18).
 export async function getStudentSummary(): Promise<StudentSummary> {
   if (USE_FIXTURES) return (await import('./fixtures/students')).studentSummary();
   return apiGet<StudentSummary>('/students/summary');
