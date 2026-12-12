@@ -2,10 +2,12 @@ import { Link } from 'react-router-dom';
 import { useSession } from '../../context/SessionContext';
 import { Icon } from '../ui/Icon';
 import { Avatar } from '../ui/Avatar';
+import { useUnreadCount } from '../../hooks/useUnreadCount';
 
 export function Header({ onMenu }: { onMenu: () => void }) {
  const { user, schoolName, academicYear, termName } = useSession();
   const roleLabel = user.role === "SCHOOL_ADMIN" ? "School Admin" : user.role;
+  const unread = useUnreadCount();
 
   return (
     <header className="fixed top-0 right-0 left-0 z-30 flex h-16 items-center justify-between gap-4 bg-white px-4 shadow-sm md:px-8 lg:left-64">
@@ -31,9 +33,9 @@ export function Header({ onMenu }: { onMenu: () => void }) {
             className="h-10 w-56 rounded-lg bg-warm-100 pr-3 pl-9 text-xs placeholder:text-charcoal-muted focus:bg-white focus:outline-2 focus:outline-teal"
           />
         </label>
-        <Link to="/app/notifications" aria-label="Notifications" className="relative rounded-lg p-1 text-charcoal-muted hover:text-charcoal">
+        <Link to="/app/notifications" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} className="relative rounded-lg p-1 text-charcoal-muted hover:text-charcoal">
           <Icon name="notifications" size={24} />
-          <span className="absolute top-1 right-1 size-2 rounded-full bg-orange" />
+          {unread > 0 && <span className="absolute top-1 right-1 size-2 rounded-full bg-orange" />}
         </Link>
         <div className="flex items-center gap-2">
           <Avatar name={user.fullName} src={user.avatarUrl} />
