@@ -25,9 +25,17 @@ const fallbackMessage: Record<ApiErrorKind, string> = {
   unknown: 'Something went wrong. Please try again.',
 };
 
+// Fields are declared explicitly: the build forbids constructor parameter properties (erasableSyntaxOnly).
 export class ApiError extends Error {
-  constructor(public kind: ApiErrorKind, public status = 0, public code = 'UNKNOWN', message?: string) {
+  readonly kind: ApiErrorKind;
+  readonly status: number;
+  readonly code: string;
+
+  constructor(kind: ApiErrorKind, status = 0, code = 'UNKNOWN', message?: string) {
     super(message || fallbackMessage[kind]);
+    this.kind = kind;
+    this.status = status;
+    this.code = code;
   }
 }
 
