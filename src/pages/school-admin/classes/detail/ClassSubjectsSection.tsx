@@ -6,7 +6,7 @@ import { CardTitle } from '../../../../components/ui/DetailField';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { Icon } from '../../../../components/ui/Icon';
-import { LoadingState } from '../../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../../components/ui/Skeleton';
 import type { ClassSubject } from '../../../../types/class';
 import type { ApiError } from '../../../../services/apiClient';
 
@@ -19,7 +19,7 @@ export function ClassSubjectsSection({ subjects, error, loading, onRetry }: Prop
         <CardTitle icon="menu_book">Subjects &amp; Assigned Teachers</CardTitle>
         <Button variant="surface"><Icon name="add_circle" size={18} className="text-charcoal-muted" />Assign Subject</Button>
       </div>
-      {loading && !subjects && <LoadingState label="Loading subjects…" />}
+      {loading && !subjects && <TableSkeleton label="Loading subjects…" rows={4} columns={3} avatar={false} />}
       {error && <ErrorState title="Unable to load subjects" message={`${error.message} Please try again.`} onRetry={onRetry} />}
       {subjects && !error && subjects.length === 0 && <EmptyState icon="menu_book" title="No subjects assigned" message="Subjects will appear here once they are assigned to this class." />}
       {subjects && !error && subjects.length > 0 && (

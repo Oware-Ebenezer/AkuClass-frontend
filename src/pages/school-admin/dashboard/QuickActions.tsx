@@ -19,7 +19,7 @@ export function QuickActions() {
         <Icon name="bolt" className="text-teal" />Quick Actions
       </div>
       <div className="flex flex-1 flex-wrap items-center justify-start gap-2 md:justify-end">
-        <Button variant="primary"><Icon name="person_add" />+ Add Student</Button>
+        <Button variant="primary" onClick={() => navigate('/app/students?new=1')}><Icon name="person_add" />+ Add Student</Button>
         {secondary.map((a) => (
           <Button key={a.label} onClick={() => { if (a.to) navigate(a.to); }}><Icon name={a.icon} size={18} className="text-teal" />{a.label}</Button>
         ))}

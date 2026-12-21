@@ -1,24 +1,12 @@
-import type { ClassTimetable, Period, TimetableEntry, TimetableEntryPayload } from '../../types/timetable';
+import type { ClassTimetable, TimetableEntry, TimetableEntryPayload } from '../../types/timetable';
 import { ApiError } from '../apiClient';
 import { queryClasses } from './classes';
+import { periodsNow } from './periods';
 import { classSubjects } from './teachers';
 
 // Dev-only data: a generated week for every class. Clashes (a teacher in two classes at the same
 // time) are detected here, as the backend would. Edits live in memory.
-export const PERIODS: Period[] = [
-  { id: 'devotion', label: 'Devotion', kind: 'ASSEMBLY', start: '07:30', end: '08:00' },
-  { id: 'p1', label: 'Period 1', kind: 'LESSON', start: '08:00', end: '08:45' },
-  { id: 'p2', label: 'Period 2', kind: 'LESSON', start: '08:45', end: '09:30' },
-  { id: 'break', label: 'Break', kind: 'BREAK', start: '09:30', end: '10:00' },
-  { id: 'p3', label: 'Period 3', kind: 'LESSON', start: '10:00', end: '10:45' },
-  { id: 'p4', label: 'Period 4', kind: 'LESSON', start: '10:45', end: '11:30' },
-  { id: 'p5', label: 'Period 5', kind: 'LESSON', start: '11:30', end: '12:15' },
-  { id: 'lunch', label: 'Lunch', kind: 'BREAK', start: '12:15', end: '13:00' },
-  { id: 'p6', label: 'Period 6', kind: 'LESSON', start: '13:00', end: '13:45' },
-  { id: 'p7', label: 'Period 7', kind: 'LESSON', start: '13:45', end: '14:30' },
-  { id: 'activity', label: 'Co-curricular', kind: 'ACTIVITY', start: '14:30', end: '15:15' },
-];
-const LESSONS = PERIODS.filter((p) => p.kind === 'LESSON').map((p) => p.id);
+const lessonIds = () => periodsNow().filter((p) => p.kind === 'LESSON').map((p) => p.id);
 const delay = () => new Promise((r) => setTimeout(r, 200));
 
 type Slot = Omit<TimetableEntry, 'conflict'>;
@@ -34,7 +22,7 @@ async function init() {
     const slots: Slot[] = [];
     if (list.length) {
       for (let day = 1; day <= 5; day++) {
-        LESSONS.forEach((pid, i) => {
+        lessonIds().forEach((pid, i) => {
           const p = list[((day - 1) * 3 + i * 2 + ci) % list.length];
           slots.push({ id: `tt-${c.id}-${day}-${pid}`, class_id: c.id, class_subject_id: p.id, day, period_id: pid, subject: p.subject, teacher: p.teacher ? { id: p.teacher.id, full_name: p.teacher.full_name } : null, room: null });
         });
@@ -66,7 +54,7 @@ export async function getTimetable(classId: string): Promise<ClassTimetable> {
   if (!cls) throw new ApiError('not_found', 404, 'RESOURCE_NOT_FOUND', 'Class was not found.');
   return {
     class: { id: cls.id, name: cls.name, school_section: cls.school_section, student_count: cls.student_count },
-    periods: PERIODS, entries: (all.get(classId) ?? []).map((s) => withConflict(s, all)),
+    periods: periodsNow(), entries: (all.get(classId) ?? []).map((s) => withConflict(s, all)),
   };
 }
 
@@ -74,7 +62,7 @@ async function resolve(p: TimetableEntryPayload) {
   const [classId, subjectId, teacherId] = p.class_subject_id.split(':');
   const pair = (await classSubjects(classId)).find((x) => x.subject.id === subjectId && x.teacher?.id === teacherId);
   if (classId !== p.class_id || !pair) throw new ApiError('validation', 422, 'VALIDATION_ERROR', 'Choose one of this class’s subjects.');
-  if (!(p.day >= 1 && p.day <= 5) || !LESSONS.includes(p.period_id)) throw new ApiError('validation', 422, 'VALIDATION_ERROR', 'Choose a school day and a lesson period.');
+  if (!(p.day >= 1 && p.day <= 5) || !lessonIds().includes(p.period_id)) throw new ApiError('validation', 422, 'VALIDATION_ERROR', 'Choose a school day and a lesson period.');
   return pair;
 }
 
@@ -107,4 +95,10 @@ export async function removeEntry(id: string): Promise<void> {
   const all = await init();
   for (const [cid, slots] of all) if (slots.some((s) => s.id === id)) { all.set(cid, slots.filter((s) => s.id !== id)); return; }
   throw new ApiError('not_found', 404, 'RESOURCE_NOT_FOUND', 'Timetable entry was not found.');
+}
+
+// Used by the periods fixture: the backend refuses to delete a period that entries still use.
+export async function periodInUse(periodId: string): Promise<boolean> {
+  for (const slots of (await init()).values()) if (slots.some((s) => s.period_id === periodId)) return true;
+  return false;
 }

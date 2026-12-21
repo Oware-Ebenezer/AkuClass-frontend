@@ -2,7 +2,7 @@
 ## Frontend–Backend API Contract
 
 **Document type:** Technical Integration Specification
-**Contract version:** 1.1 Draft
+**Contract version:** 1.2 Draft
 **Status:** Shared implementation contract
 **API base path:** `/api/v1`
 
@@ -12,6 +12,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 2026-12-12 | Change Proposal 002 (student registration) approved in full (10 changes). Affects §4.5, §6, §9.1–§9.3, §9.5, §9.8, §10.2, §10.17, §12 and §18. Summary in §23. |
 | 1.1 | 2026-12-06 | Change Proposal 001 approved in full (24 changes). Affects §6.5, §9, §10, §11, §12 and §18. Summary in §22. |
 | 1.0 | — | First draft. |
 
@@ -189,7 +190,17 @@ Proposed structure:
 }
 ```
 
-The structure of individual `details` entries is TBD.
+Each `details` entry describes one field:
+
+```json
+{ "field": "guardian_phone", "code": "REQUIRED", "message": "Enter the guardian's phone number." }
+```
+
+- `field` is the request-body path, with dots for nested objects (`enrollment.class_id`). It is `null` for an error that belongs to no single field.
+- `code` is one of `REQUIRED`, `INVALID`, `TOO_LONG`, `OUT_OF_RANGE`, `DUPLICATE`, `NOT_FOUND`.
+- `message` is safe to show under the field as written.
+
+A duplicate (for example an admission number already used in the school) returns `409 CONFLICT` with the same `details` list, so the form can mark the field.
 
 # 5. HTTP Status Codes
 
@@ -233,10 +244,12 @@ Proposed request:
 
 ```json
 {
-  "email": "student@example.com",
+  "login": "akc0482.akc-2026-00421",
   "password": "user-password"
 }
 ```
+
+`login` is the user's email or username. Staff sign in with their email. Students sign in with the username the school was given when the student was registered (§6.9), or their email if they have one. Login names are unique across the whole platform, because login never asks for a school (§6.8).
 
 ### 6.3 Login response
 
@@ -269,6 +282,7 @@ Required identity information:
 - School association where applicable
 - Administrative scope where applicable
 - Academic context where applicable
+- `must_change_password`
 
 Exact response schema: TBD.
 
@@ -276,7 +290,13 @@ Exact response schema: TBD.
 
 `POST /api/v1/auth/change-password`
 
-Exact request and response fields: TBD.
+Request:
+
+```json
+{ "current_password": "old-password", "new_password": "new-password" }
+```
+
+Response: `204`. A wrong current password returns `422` with a `details` entry for `current_password`. The new password must be at least 8 characters and differ from the current one. Changing the password clears `must_change_password`.
 
 ### 6.7 Account states
 
@@ -296,6 +316,17 @@ The login interface must not require users to select:
 - Student or teacher category
 
 The backend identifies the authenticated context.
+
+### 6.9 Student accounts and temporary passwords
+
+Registering a student creates their user account in the same request (§10.2.1). School admins do not choose a student's username or password:
+
+- **Username.** The backend generates it from the school code and the admission number, lowercased with spaces removed: `<school code>.<admission number>`, for example `akc0482.akc-2026-00421`. It does not change if the admission number is later corrected.
+- **Temporary password.** The backend generates a random 10-character password from letters and digits that are not easily confused (no `0`/`O`, `1`/`l`/`I`). The create response returns it once. It is never stored in readable form and cannot be fetched again.
+- **First sign-in.** A user with `must_change_password` can sign in, but every endpoint except `/auth/me` and `/auth/change-password` returns `403` with code `PASSWORD_CHANGE_REQUIRED` until they change it.
+- **Reset by the school.** A school admin can issue a new temporary password (`POST /students/{student_id}/reset-password`). This sets `must_change_password` again. Self-service password recovery remains TBD (§18).
+
+The school passes the username and temporary password to the student, for example on a printed slip.
 
 # 7. Roles and Permissions
 
@@ -442,13 +473,17 @@ Fields:
 - created_at
 - updated_at
 
+`code` is unique across the platform and does not change once students have accounts, because student usernames are built from it (§6.9).
+
 ### 9.2 User
 
 Fields:
 
 - id
 - school_id
-- email
+- email (nullable for students; required for every other role)
+- username (nullable; set for students, unique across the platform)
+- must_change_password (boolean)
 - first_name
 - last_name
 - other_names (nullable)
@@ -459,6 +494,8 @@ Fields:
 - updated_at
 
 `password_hash` is internal only.
+
+Emails are unique across the platform. A student need not have a personal email address.
 
 Names live on the user, so every role, including school admins who have no student or teacher record, has a display name. Student and teacher responses read names from the linked user.
 
@@ -471,9 +508,10 @@ Fields:
 - school_id
 - admission_number (unique within a school)
 - date_of_birth
-- gender
+- gender (`MALE`, `FEMALE`)
 - phone (nullable)
-- photo_url
+- address (nullable; the student's residential address)
+- photo_file_id (nullable; a profile photo uploaded through §10.13)
 - admission_date
 - guardian_name
 - guardian_relationship (nullable)
@@ -483,6 +521,10 @@ Fields:
 - status
 - created_at
 - updated_at
+
+Responses return `photo_url`: a short-lived download URL for `photo_file_id`, or `null`. The frontend must not store it.
+
+`guardian_name` and `guardian_phone` are required; the other guardian fields are optional.
 
 `first_name`, `last_name` and `other_names` come from the linked user (§9.2). One guardian per student; a second guardian may follow as a separate table.
 
@@ -511,9 +553,11 @@ Fields:
 - name
 - start_date
 - end_date
-- status
+- status (`PLANNED`, `ACTIVE`, `CLOSED`)
 - created_at
 - updated_at
+
+A school has at most one `ACTIVE` academic year.
 
 ### 9.6 Term
 
@@ -557,6 +601,8 @@ Fields:
 - updated_at
 
 Enrollment history must be preserved.
+
+When a student is registered, their first enrollment is created in the same transaction (§10.2.1). Its `start_date` is the admission date, which must fall within the academic year.
 
 ### 9.9 Subject
 
@@ -868,6 +914,62 @@ The following is the agreed endpoint inventory.
 | POST | `/students` | Create student |
 | PATCH | `/students/{student_id}` | Update student |
 | PATCH | `/students/{student_id}/status` | Update student status |
+| POST | `/students/{student_id}/reset-password` | Issue a new temporary password (§6.9) |
+
+### 10.2.1 Register a student
+
+`POST /students` creates the user account, the student record and the first enrollment in one transaction. If any part fails, nothing is saved.
+
+Request:
+
+```json
+{
+  "first_name": "Ama",
+  "other_names": "Serwaa",
+  "last_name": "Mensah",
+  "date_of_birth": "2013-04-18",
+  "gender": "FEMALE",
+  "admission_number": "AKC-2026-00421",
+  "admission_date": "2026-09-08",
+  "email": null,
+  "phone": null,
+  "address": "House 12, Adenta, Accra",
+  "photo_file_id": null,
+  "guardian_name": "Kofi Mensah",
+  "guardian_relationship": "Father",
+  "guardian_phone": "+233244567890",
+  "guardian_email": null,
+  "guardian_address": null,
+  "enrollment": {
+    "class_id": "3f6c…",
+    "academic_year_id": "9a1d…"
+  }
+}
+```
+
+Required: `first_name`, `last_name`, `date_of_birth`, `gender`, `admission_number`, `admission_date`, `guardian_name`, `guardian_phone`, `enrollment.class_id`, `enrollment.academic_year_id`. All other fields are optional and may be `null`.
+
+Rules:
+
+- The class must be `ACTIVE` and belong to the admin's school. JHS or SHS follows from the class; it is not sent separately.
+- `admission_number` must be unique within the school (`409`, `details` on `admission_number`).
+- `email`, when given, must be unique across the platform (`409`, `details` on `email`).
+- `admission_date` must fall within the academic year (`422`).
+- `photo_file_id` must be a profile photo uploaded by the same school (§12).
+
+Response `201` (student abridged):
+
+```json
+{
+  "success": true,
+  "data": {
+    "student": { "id": "…", "admission_number": "AKC-2026-00421", "display_name": "Ama Serwaa Mensah", "class": { "id": "3f6c…", "name": "JHS 1A" }, "status": "ACTIVE" },
+    "account": { "username": "akc0482.akc-2026-00421", "temporary_password": "K7m4Qx9Tpa" }
+  }
+}
+```
+
+`account.temporary_password` appears only in this response and in the reset-password response. `student` has the same shape as `GET /students/{student_id}`.
 
 ## 10.3 Teachers
 
@@ -1049,6 +1151,14 @@ Students, teachers and classes are never deleted through the API. Deactivating o
 
 `GET /{resource}/export?format=csv` returns the whole filtered list as CSV, with the same filters as the resource's list. Exports are authorized like the list and recorded in the audit log. PDF reports (broadsheet, report card) are a later addition.
 
+## 10.17 Academic years
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/academic-years` | List the school's academic years, newest first; accepts `status` |
+
+Each item has `id`, `name`, `start_date`, `end_date` and `status`. Forms default to the `ACTIVE` year. Creating and closing years, and the wider academic-context endpoint, remain TBD (§18).
+
 # 11. Query Parameters and Pagination
 
 Collection endpoints should support a consistent pagination convention.
@@ -1100,6 +1210,8 @@ Metadata includes:
 - storage_key
 
 Uploads and downloads go through the endpoints in §10.13. The storage provider remains TBD.
+
+Profile photos: upload through `POST /files` with `purpose` set to `PROFILE_PHOTO`. Accepted types are JPEG, PNG and WebP, up to 2 MB. Larger or other files return `422`. The returned file `id` is then sent as `photo_file_id`. A profile photo that no record references after 24 hours may be deleted by the backend.
 
 The frontend must not assume that a `storage_key` is a publicly accessible URL.
 
@@ -1225,20 +1337,21 @@ They must be resolved before the relevant implementation or integration.
 | Login response | Exact token response DTO |
 | Token lifecycle | Expiration, refresh and storage strategy |
 | Auth context | Exact `/auth/me` response |
-| Validation errors | Exact field-error structure |
 | Pagination | Maximum page size and filter conventions |
 | Dashboard | Exact role-specific response DTOs |
 | Summaries | Response fields of each `/{resource}/summary` |
-| Academic context | Active academic year/term endpoint and selection |
+| Academic context | Active academic year/term selection endpoint, and creating or closing years (the year list is defined in §10.17) |
 | School switching | Not currently approved |
 | Teacher assignments | Exact endpoint definitions |
 | File storage | Storage provider (endpoints defined in §10.13) |
 | PDF exports | Report formats and endpoints (CSV defined in §10.16) |
 | Results release | Whether a release can be withdrawn |
 | Search | Global search, deferred past the MVP |
-| Password recovery | Forgot/reset password API contracts |
+| Password recovery | Self-service forgot/reset password (admin reset is defined in §6.9) |
 
 Resolved in v1.1: Publish to Portal (results release, §9.26), grading rules (§9.27), CSV exports (§10.16), file endpoints (§10.13).
+
+Resolved in v1.2: field-level validation errors (§4.5), change-password fields (§6.6), student accounts (§6.9), the academic year list (§10.17).
 
 Do not invent these details during implementation.
 
@@ -1358,6 +1471,33 @@ Both sides must be verified together.
 
 Also added: `GET /attendance/sessions/{session_id}` (§10.7), the `_id` versus `_number` naming rule (§3.5), the no-delete rule (§10.14), and the requirement that every error uses the envelope (§4.4).
 
+# 23. Changes in v1.2 (Change Proposal 002)
+
+Raised and approved in full on 2026-12-12, after checking the Add Student design against v1.1.
+
+| # | Change | Why | Alternative not chosen | Where |
+|---|---|---|---|---|
+| 1 | Students sign in with a generated username (`<school code>.<admission number>`); email becomes optional for students; login takes `login` (email or username) | v1.1 requires every user to have an email and signs in by email, but many JHS and SHS students have none. A login name must be unique across schools because login never asks for the school. | School-issued email for every student (fits v1.1 as is, but the school must create and manage those addresses) | §6.2, §6.9, §9.1, §9.2 |
+| 2 | The backend generates a one-time temporary password; `must_change_password` forces a change at first sign-in; admins can reset it | v1.1 has no account-creation rules. Admin-typed passwords tend to be weak or reused. | The admin types the initial password | §6.5, §6.9, §10.2 |
+| 3 | Change-password request fields and an 8-character minimum | §6.6 left the fields TBD; the Settings screen needs them | — | §6.6 |
+| 4 | Student `address` (residential), optional | v1.1 only had the guardian's address | Use `guardian_address` as the home address | §9.3 |
+| 5 | `GET /academic-years`, with year statuses and at most one `ACTIVE` year | The form needs a year list, and v1.1 had no endpoint for it | Always enrol into the current year and drop the field | §9.5, §10.17 |
+| 6 | `POST /students` also creates the first enrollment, in one transaction; request and response defined | Two separate calls could leave a student with no class | Separate `POST /students` then `POST /enrollments` | §9.8, §10.2.1 |
+| 7 | Gender values `MALE`, `FEMALE` | No list was fixed | — | §9.3 |
+| 8 | Profile photo: `photo_file_id` stored, `photo_url` returned as a short-lived link; JPEG, PNG or WebP up to 2 MB | `photo_url` conflicted with §12 (storage keys are not public URLs); the upload area needs stated limits | — | §9.3, §12 |
+| 9 | Field-level validation `details` (`field`, `code`, `message`), also on `409` duplicates | Needed to show errors under each field; §4.5 left it TBD | — | §4.5 |
+| 10 | School `code` unique across the platform and fixed once students have accounts | Usernames are built from it | — | §9.1 |
+
+Effect on the Add Student design:
+
+- Rename "Middle Name" to "Other Names" and "Student ID" to "Admission Number".
+- Add a Guardian section: name and phone required; relationship, email and address optional.
+- School Division (JHS or SHS) only filters the Class list; it is not saved.
+- The Account section has no inputs. After saving, the success confirmation shows the generated username and the temporary password once, with a way to print or copy them.
+- Email and phone stay optional.
+
+Not covered here: teachers' `photo_url` (§9.4) has the same conflict with §12 as students' had. It will be settled when the Teachers module is reviewed.
+
 ---
 
-**End of AkuClass Frontend–Backend API Contract — Version 1.1 Draft**
+**End of AkuClass Frontend–Backend API Contract — Version 1.2 Draft**

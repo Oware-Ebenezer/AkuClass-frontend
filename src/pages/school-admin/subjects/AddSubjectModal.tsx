@@ -53,7 +53,7 @@ export function AddSubjectModal({ open, onClose, onSaved }: Props) {
         <div>
           <label htmlFor="subject-description" className="mb-1 block text-xs font-semibold text-charcoal-lighter">Description</label>
           <textarea id="subject-description" rows={2} maxLength={200} placeholder="Optional" value={description} onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-lg border border-warm-200 bg-white p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
+            className="w-full rounded-lg border border-warm-200 bg-surface p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
         </div>
         {error && <p role="alert" className="text-xs text-danger">{error}</p>}
       </form>

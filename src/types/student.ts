@@ -62,3 +62,33 @@ export interface StudentDetail extends Student {
   recent_results: StudentResult[];
   enrollment_history: EnrollmentRecord[];
 }
+
+// docs/api-contract.md §10.2.1 (v1.2): registers the student and their first enrollment in one call.
+export interface StudentCreatePayload {
+  first_name: string;
+  other_names: string | null;
+  last_name: string;
+  date_of_birth: string;
+  gender: Gender;
+  admission_number: string;
+  admission_date: string;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  photo_file_id: string | null;
+  guardian_name: string;
+  guardian_relationship: string | null;
+  guardian_phone: string;
+  guardian_email: string | null;
+  guardian_address: string | null;
+  enrollment: { class_id: string; academic_year_id: string };
+}
+
+// Only the parts the form uses; `student` is the full student record (§10.2.1).
+export interface StudentCreateResult {
+  student: { id: string; admission_number: string; display_name: string; class: { id: string; name: string } };
+  account: StudentAccount;
+}
+
+/** Sign-in details. The temporary password is returned once and never again (§6.9). */
+export interface StudentAccount { username: string; temporary_password: string; }

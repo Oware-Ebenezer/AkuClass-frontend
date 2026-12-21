@@ -14,7 +14,7 @@ export function TimetableMatrix({ data, onEdit, onAdd }: Props) {
             {data.periods.map((p) => (
               <th key={p.id} scope="col" className={`px-2 py-3 text-center ${p.kind === 'LESSON' ? 'min-w-[130px]' : 'w-24 bg-warm-200/60'}`}>
                 <div className="text-[11px] font-bold tracking-wider text-charcoal uppercase">{p.label}</div>
-                <div className="text-[11px] font-normal text-charcoal-muted">{p.start} – {p.end}</div>
+                <div className="text-[11px] font-normal text-charcoal-muted">{p.start_time} – {p.end_time}</div>
               </th>
             ))}
           </tr>
@@ -22,7 +22,7 @@ export function TimetableMatrix({ data, onEdit, onAdd }: Props) {
         <tbody>
           {DAYS.map((d) => (
             <tr key={d.value} className="border-b border-warm-200 align-top">
-              <th scope="row" className="sticky left-0 z-10 bg-white px-3 py-3 text-left">
+              <th scope="row" className="sticky left-0 z-10 bg-surface px-3 py-3 text-left">
                 <div className="text-sm font-bold text-teal">{d.label}</div>
                 <div className="text-[11px] font-normal text-charcoal-muted">{data.entries.filter((e) => e.day === d.value).length} lessons</div>
               </th>
@@ -33,7 +33,7 @@ export function TimetableMatrix({ data, onEdit, onAdd }: Props) {
                   <td key={p.id} className="p-1.5">
                     {entry ? (
                       <button type="button" onClick={() => onEdit(entry)} title={entry.conflict ?? undefined}
-                        className={`flex min-h-[84px] w-full flex-col justify-between gap-1 rounded-lg p-2.5 text-left shadow-sm transition-colors ${entry.conflict ? 'bg-danger-pale hover:bg-danger-pale/70' : 'bg-white hover:bg-warm-100'}`}>
+                        className={`flex min-h-[84px] w-full flex-col justify-between gap-1 rounded-lg p-2.5 text-left shadow-sm transition-colors ${entry.conflict ? 'bg-danger-pale hover:bg-danger-pale/70' : 'bg-surface hover:bg-warm-100'}`}>
                         <span className="flex items-start justify-between gap-1">
                           <span className="text-sm font-bold">{entry.subject.name}</span>
                           {entry.conflict && <Icon name="warning" size={16} className="shrink-0 text-danger" />}

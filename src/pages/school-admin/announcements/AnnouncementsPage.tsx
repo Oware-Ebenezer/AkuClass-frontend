@@ -7,7 +7,7 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
 import { Input } from '../../../components/ui/Input';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { Select } from '../../../components/ui/Select';
 import { StatTile } from '../../../components/ui/StatTile';
@@ -89,7 +89,7 @@ export default function AnnouncementsPage() {
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
         <Card className="overflow-hidden p-0 xl:col-span-7">
-          {loading && !data && <LoadingState label="Loading announcements…" />}
+          {loading && !data && <TableSkeleton label="Loading announcements…" columns={4} avatar={false} />}
           {error && <ErrorState title="Unable to load announcements" message={`${error.message} Please try again.`} onRetry={reload} />}
           {rows && rows.length === 0 && <EmptyState title="No announcements found" message="Try changing your search or filters." action={<Button variant="primary" onClick={clear}>Clear Filters</Button>} />}
           {rows && rows.length > 0 && data && (

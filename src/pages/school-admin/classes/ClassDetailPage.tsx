@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Breadcrumb } from '../../../components/layout/Breadcrumb';
 import { ErrorState } from '../../../components/ui/ErrorState';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { DetailSkeleton } from '../../../components/ui/Skeleton';
 import { StatTile } from '../../../components/ui/StatTile';
 import { useAsync } from '../../../hooks/useAsync';
 import { getClass, getClassSubjects } from '../../../services/classService';
@@ -23,7 +23,7 @@ export default function ClassDetailPage() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
       <Breadcrumb items={[{ label: 'Academics' }, { label: 'Classes', to: '/app/classes' }, { label: data?.name ?? 'Class Details' }]} />
-      {loading && !data && <LoadingState label="Loading class…" />}
+      {loading && !data && <DetailSkeleton label="Loading class…" />}
       {error && (
         <>
           <ErrorState title={notFound ? 'Class not found' : 'Unable to load this class'} message={notFound ? error.message : `${error.message} Please try again.`} onRetry={notFound ? undefined : reload} />

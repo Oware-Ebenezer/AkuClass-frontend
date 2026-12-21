@@ -6,7 +6,7 @@ import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { useAsync } from '../../../hooks/useAsync';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
@@ -62,7 +62,7 @@ export default function SubjectsPage() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        {loading && !data && <LoadingState label="Loading subjects…" />}
+        {loading && !data && <TableSkeleton label="Loading subjects…" avatar={false} />}
         {error && <ErrorState title="Unable to load subjects" message={`${error.message} Please try again.`} onRetry={reload} />}
         {rows && rows.length === 0 && (
           <EmptyState title="No subjects found" message="Try changing your search or filters."

@@ -16,6 +16,7 @@ import ResultsPage from '../pages/school-admin/results/ResultsPage';
 import TimetablePage from '../pages/school-admin/timetable/TimetablePage';
 import AnnouncementsPage from '../pages/school-admin/announcements/AnnouncementsPage';
 import NotificationsPage from '../pages/school-admin/notifications/NotificationsPage';
+import SettingsPage from '../pages/school-admin/settings/SettingsPage';
 
 function NotBuiltYet() {
   return <PageContainer title="Not available yet" description="This screen has not been implemented." />;
@@ -40,6 +41,7 @@ export function AppRoutes() {
         <Route path="teachers" element={<TeachersPage/>} />
         <Route path="announcements" element={<AnnouncementsPage />} />
         <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="teachers/:teacherId" element={<TeacherProfilePage />} />
         <Route path="*" element={<NotBuiltYet />} />
         <Route path="subjects" element={<SubjectsPage/>} />

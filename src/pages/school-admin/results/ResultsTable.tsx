@@ -19,7 +19,7 @@ export function ResultsTable({ rows, onEdit }: { rows: IndexedResult[]; onEdit: 
     { key: 'remark', header: 'Teacher’s Remark', render: ({ r }) => <span className="block max-w-xs text-xs text-charcoal-lighter">{r.remark ?? '—'}</span> },
     { key: 'actions', header: 'Action', className: 'text-right whitespace-nowrap', render: ({ r }) => (
       <button type="button" aria-label={`${r.result_id ? 'Edit' : 'Enter'} result for ${r.full_name}`} onClick={() => onEdit(r)}
-        className={`rounded-md px-3 py-1 text-[11px] font-bold transition-colors ${r.result_id ? 'bg-warm-100 hover:bg-warm-200' : 'bg-orange text-charcoal hover:bg-orange-light'}`}>{r.result_id ? 'Edit' : 'Enter'}</button>
+        className={`rounded-md px-3 py-1 text-[11px] font-bold transition-colors ${r.result_id ? 'bg-warm-100 hover:bg-warm-200' : 'bg-orange text-on-orange hover:bg-orange-light'}`}>{r.result_id ? 'Edit' : 'Enter'}</button>
     ) },
   ];
   return <Table columns={columns} rows={rows} getRowKey={({ r }) => r.student_id} />;

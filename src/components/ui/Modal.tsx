@@ -16,7 +16,7 @@ export const Modal = ({ open, title, onClose, children, footer }: ModalProps) =>
 
   return (
     <dialog ref={ref} onClose={onClose} onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-full max-w-lg rounded-xl bg-white p-0 shadow-xl backdrop:bg-charcoal/40">
+      className="m-auto w-full max-w-lg rounded-xl bg-surface p-0 shadow-xl backdrop:bg-black/50">
       <div className="flex items-center justify-between border-b border-warm-200 px-6 py-4">
         <h2 className="text-lg font-semibold">{title}</h2>
         <Button variant="icon" aria-label="Close" className="shadow-none" onClick={onClose}><Icon name="close" /></Button>

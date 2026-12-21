@@ -49,7 +49,7 @@ export function EnterResultModal({ row, ctx, subjectName, onClose, onSaved }: Pr
           <div>
             <label htmlFor="result-remark" className="mb-1 block text-xs font-semibold text-charcoal-lighter">Teacher’s remark</label>
             <textarea id="result-remark" rows={3} maxLength={200} placeholder="Optional" value={remark} onChange={(e) => setRemark(e.target.value)}
-              className="w-full rounded-lg border border-warm-200 bg-white p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
+              className="w-full rounded-lg border border-warm-200 bg-surface p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
           </div>
           {error && <p role="alert" className="text-xs text-danger">{error}</p>}
         </form>

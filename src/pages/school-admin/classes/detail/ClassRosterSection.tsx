@@ -9,7 +9,7 @@ import { EmptyState } from '../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { Icon } from '../../../../components/ui/Icon';
 import { Input } from '../../../../components/ui/Input';
-import { LoadingState } from '../../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../../components/ui/Skeleton';
 import { Pagination } from '../../../../components/ui/Pagination';
 import { Select } from '../../../../components/ui/Select';
 import { Table, type Column } from '../../../../components/ui/Table';
@@ -68,7 +68,7 @@ export function ClassRosterSection({ classId }: { classId: string }) {
           <Button variant="primary"><Icon name="person_add" size={18} />Add Student</Button>
         </div>
       </div>
-      {loading && !data && <LoadingState label="Loading students…" />}
+      {loading && !data && <TableSkeleton label="Loading students…" />}
       {error && <ErrorState title="Unable to load students" message={`${error.message} Please try again.`} onRetry={reload} />}
       {rows && rows.length === 0 && <EmptyState title="No students found" message="Try changing your search or filters." action={<Button variant="primary" onClick={clear}>Clear Filters</Button>} />}
       {rows && rows.length > 0 && data && (

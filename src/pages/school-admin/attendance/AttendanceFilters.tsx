@@ -37,7 +37,7 @@ export function AttendanceFilters({ classOptions, classId, date, session, search
           <div className="flex items-center gap-1">
             <button type="button" aria-label="Previous day" className={navBtn} onClick={() => onDate(shiftDate(date, -1))}><Icon name="chevron_left" /></button>
             <input id="roll-date" type="date" value={date} max={today} onChange={(e) => e.target.value && onDate(e.target.value)}
-              className="h-10 min-w-0 flex-1 rounded-lg bg-warm-100 px-3 text-sm focus:bg-white focus:outline-2 focus:outline-teal" />
+              className="h-10 min-w-0 flex-1 rounded-lg bg-warm-100 px-3 text-sm focus:bg-surface focus:outline-2 focus:outline-teal" />
             <button type="button" aria-label="Next day" className={navBtn} disabled={date >= today} onClick={() => onDate(shiftDate(date, 1))}><Icon name="chevron_right" /></button>
             <button type="button" className="h-10 shrink-0 rounded-lg bg-warm-100 px-3 text-xs font-semibold hover:bg-warm-200" onClick={() => onDate(today)}>Today</button>
           </div>
@@ -60,7 +60,7 @@ export function AttendanceFilters({ classOptions, classId, date, session, search
           <button type="button" className={chip(status === '')} onClick={() => onStatus('')}>All Statuses{s ? ` (${s.enrolled})` : ''}</button>
           {ATTENDANCE_ORDER.map((st) => (
             <button key={st} type="button" className={chip(status === st)} onClick={() => onStatus(st)}>
-              <span className={`size-1.5 rounded-full ${status === st ? 'bg-white' : ATTENDANCE_BAR[st]}`} />
+              <span className={`size-1.5 rounded-full ${status === st ? 'bg-surface' : ATTENDANCE_BAR[st]}`} />
               {ATTENDANCE_LABEL[st]}{counts[st] !== undefined ? ` (${counts[st]})` : ''}
             </button>
           ))}

@@ -41,7 +41,7 @@ export function GradeSubmissionModal({ maxScore, row, onClose, onSaved }: Props)
           <div>
             <label htmlFor="grade-feedback" className="mb-1 block text-xs font-semibold text-charcoal-lighter">Feedback</label>
             <textarea id="grade-feedback" rows={3} maxLength={500} placeholder="Optional" value={feedback} onChange={(e) => setFeedback(e.target.value)}
-              className="w-full rounded-lg border border-warm-200 bg-white p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
+              className="w-full rounded-lg border border-warm-200 bg-surface p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
           </div>
           {error && <p role="alert" className="text-xs text-danger">{error}</p>}
         </form>

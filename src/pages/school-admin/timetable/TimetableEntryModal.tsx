@@ -63,7 +63,7 @@ export function TimetableEntryModal({ editor, classId, periods, onClose, onSaved
         )}
         <div className="grid grid-cols-2 gap-4">
           <Select label="Day" options={DAYS.map((d) => ({ value: String(d.value), label: d.label }))} value={String(day)} onChange={(e) => setDay(Number(e.target.value))} />
-          <Select label="Period" options={lessons.map((p) => ({ value: p.id, label: `${p.label} (${p.start})` }))} value={periodId} onChange={(e) => setPeriodId(e.target.value)} />
+          <Select label="Period" options={lessons.map((p) => ({ value: p.id, label: `${p.label} (${p.start_time})` }))} value={periodId} onChange={(e) => setPeriodId(e.target.value)} />
         </div>
         <Select label="Subject & Teacher" options={[{ value: '', label: 'Select a subject' }, ...(subjects.data ?? []).map((s) => ({ value: s.id, label: `${s.subject.name}${s.teacher ? ` — ${s.teacher.full_name}` : ''}` }))]} value={csId} onChange={(e) => setCsId(e.target.value)} />
         <Input label="Room" placeholder="Optional" maxLength={40} value={room} onChange={(e) => setRoom(e.target.value)} />

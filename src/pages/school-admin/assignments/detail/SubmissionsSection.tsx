@@ -6,7 +6,7 @@ import { Card } from '../../../../components/ui/Card';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { Input } from '../../../../components/ui/Input';
-import { LoadingState } from '../../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../../components/ui/Skeleton';
 import { Pagination } from '../../../../components/ui/Pagination';
 import { Select } from '../../../../components/ui/Select';
 import { Table, type Column } from '../../../../components/ui/Table';
@@ -45,7 +45,7 @@ function List({ a, onGraded }: { a: AssignmentDetail; onGraded: () => void }) {
     ) },
     { key: 'grading', header: 'Grading', className: 'whitespace-nowrap', render: (r) => r.status === 'NOT_SUBMITTED' ? none : <Badge tone={r.graded ? 'teal' : 'orange'}>{r.graded ? 'Graded' : 'Awaiting'}</Badge> },
     { key: 'actions', header: 'Actions', className: 'text-right whitespace-nowrap', render: (r) => r.status === 'NOT_SUBMITTED' ? none : (
-      <button type="button" onClick={() => setSelected(r)} className={`rounded-md px-3 py-1 text-[11px] font-bold transition-colors ${r.graded ? 'bg-warm-100 hover:bg-warm-200' : 'bg-orange text-charcoal hover:bg-orange-light'}`}>{r.graded ? 'Review' : 'Grade'}</button>
+      <button type="button" onClick={() => setSelected(r)} className={`rounded-md px-3 py-1 text-[11px] font-bold transition-colors ${r.graded ? 'bg-warm-100 hover:bg-warm-200' : 'bg-orange text-on-orange hover:bg-orange-light'}`}>{r.graded ? 'Review' : 'Grade'}</button>
     ) },
   ];
 
@@ -61,7 +61,7 @@ function List({ a, onGraded }: { a: AssignmentDetail; onGraded: () => void }) {
             options={[{ value: '', label: 'All grading' }, { value: 'GRADED', label: `Graded (${s.graded})` }, { value: 'AWAITING', label: `Awaiting review (${s.awaiting_review})` }]} />
         </div>
       </div>
-      {loading && !data && <LoadingState label="Loading submissions…" />}
+      {loading && !data && <TableSkeleton label="Loading submissions…" />}
       {error && <ErrorState title="Unable to load submissions" message={`${error.message} Please try again.`} onRetry={reload} />}
       {rows && rows.length === 0 && <EmptyState title="No learners found" message="Try changing your search or filters." action={<Button variant="primary" onClick={clear}>Clear Filters</Button>} />}
       {rows && rows.length > 0 && data && (

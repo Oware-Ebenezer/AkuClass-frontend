@@ -6,7 +6,7 @@ import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { ACADEMIC_YEARS, DEFAULT_ACADEMIC_YEAR_ID } from '../../../constants/academicYears';
 import { useAsync } from '../../../hooks/useAsync';
@@ -59,7 +59,7 @@ export default function ClassesPage() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        {loading && !data && <LoadingState label="Loading classes…" />}
+        {loading && !data && <TableSkeleton label="Loading classes…" avatar={false} />}
         {error && <ErrorState title="Unable to load classes" message={`${error.message} Please try again.`} onRetry={reload} />}
         {rows && rows.length === 0 && (
           <EmptyState title="No classes found" message="Try changing your search or filters."

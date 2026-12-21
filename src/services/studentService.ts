@@ -1,7 +1,7 @@
 import type { PaginatedResponse } from '../types/api';
-import type { Student, StudentDetail, StudentListParams, StudentSummary } from '../types/student';
+import type { Student, StudentCreatePayload, StudentCreateResult, StudentDetail, StudentListParams, StudentSummary } from '../types/student';
 import { toQuery } from '../utils/query';
-import { USE_FIXTURES, apiGet, apiGetPage } from './apiClient';
+import { USE_FIXTURES, apiGet, apiGetPage, apiPost } from './apiClient';
 
 export async function listStudents(params: StudentListParams): Promise<PaginatedResponse<Student>> {
   if (USE_FIXTURES) return (await import('./fixtures/students')).queryStudents(params);
@@ -17,4 +17,10 @@ export async function getStudent(studentId: string): Promise<StudentDetail> {
 export async function getStudentSummary(): Promise<StudentSummary> {
   if (USE_FIXTURES) return (await import('./fixtures/students')).studentSummary();
   return apiGet<StudentSummary>('/students/summary');
+}
+
+// POST /students (docs/api-contract.md §10.2.1): creates the account, the student and the first enrollment.
+export async function createStudent(payload: StudentCreatePayload): Promise<StudentCreateResult> {
+  if (USE_FIXTURES) return (await import('./fixtures/students')).registerStudent(payload);
+  return apiPost<StudentCreateResult>('/students', payload);
 }

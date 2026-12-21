@@ -4,7 +4,7 @@ import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { FeedSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { useAsync } from '../../../hooks/useAsync';
 import { ApiError } from '../../../services/apiClient';
@@ -71,7 +71,7 @@ export default function NotificationsPage() {
     <PageContainer
       title="Notifications"
       description="Updates about assignments, announcements, students and staff that need your attention."
-      eyebrow={unread.data !== null && <span className={`rounded-full px-2 py-0.5 normal-case ${unreadCount ? 'bg-orange text-charcoal' : 'bg-warm-200 text-charcoal-lighter'}`}>{unreadCount} unread</span>}
+      eyebrow={unread.data !== null && <span className={`rounded-full px-2 py-0.5 normal-case ${unreadCount ? 'bg-orange text-on-orange' : 'bg-warm-200 text-charcoal-lighter'}`}>{unreadCount} unread</span>}
       actions={
         <Button variant="surface" disabled={unreadCount === 0 || busy === 'all'} onClick={() => run('all', markAllNotificationsRead)}>
           <Icon name="done_all" size={18} className="text-teal" />Mark all as read
@@ -90,7 +90,7 @@ export default function NotificationsPage() {
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-8">
-          {loading && !data && <Card><LoadingState label="Loading notifications…" /></Card>}
+          {loading && !data && <FeedSkeleton label="Loading notifications…" />}
           {error && <Card><ErrorState title="Unable to load notifications" message={`${error.message} Please try again.`} onRetry={reload} /></Card>}
           {rows && rows.length === 0 && (
             <Card className="flex flex-col items-center gap-3 py-16 text-center">

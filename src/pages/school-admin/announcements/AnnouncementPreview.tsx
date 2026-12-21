@@ -5,7 +5,7 @@ import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TextSkeleton } from '../../../components/ui/Skeleton';
 import { useAsync } from '../../../hooks/useAsync';
 import { ApiError } from '../../../services/apiClient';
 import { archiveAnnouncement, getAnnouncement, publishAnnouncement } from '../../../services/announcementService';
@@ -28,7 +28,7 @@ export function AnnouncementPreview({ id, version, onChanged, onEdit }: Props) {
   };
 
   if (!id) return <Card><EmptyState icon="campaign" title="No announcement selected" message="Choose an announcement to preview it here." /></Card>;
-  if (loading && !data) return <Card><LoadingState label="Loading announcement…" /></Card>;
+  if (loading && !data) return <Card><TextSkeleton label="Loading announcement…" lines={6} /></Card>;
   if (error) return <Card><ErrorState title="Unable to load this announcement" message={`${error.message} Please try again.`} onRetry={reload} /></Card>;
   if (!data) return null;
   const when = data.published_at ?? data.created_at;

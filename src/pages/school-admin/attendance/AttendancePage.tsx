@@ -6,7 +6,7 @@ import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { StatsSkeleton, TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { DEFAULT_ACADEMIC_YEAR_ID } from '../../../constants/academicYears';
 import { useAsync } from '../../../hooks/useAsync';
@@ -66,7 +66,7 @@ export default function AttendancePage() {
       <AttendanceFilters classOptions={classOptions} classId={activeClassId} date={date} session={current} search={search} status={status}
         onClass={(id) => reset(() => setClassId(id))} onDate={(d) => reset(() => setDate(d))} onSearch={(v) => reset(() => setSearch(v))} onStatus={(s) => reset(() => setStatus(s))} />
 
-      {(classes.loading || session.loading) && !current && !error && <LoadingState label="Loading attendance…" />}
+      {(classes.loading || session.loading) && !current && !error && <><StatsSkeleton /><Card className="overflow-hidden p-0"><TableSkeleton label="Loading attendance…" /></Card></>}
       {error && <ErrorState title="Unable to load attendance" message={`${error.message} Please try again.`} onRetry={classes.error ? classes.reload : session.reload} />}
       {!error && !session.loading && !classes.loading && !current && (
         <Card><EmptyState icon="event_busy" title="No attendance recorded"

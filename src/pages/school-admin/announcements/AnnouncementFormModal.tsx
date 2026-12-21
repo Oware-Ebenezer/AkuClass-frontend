@@ -59,7 +59,7 @@ export function AnnouncementFormModal({ editor, classes, onClose, onSaved }: Pro
         <div>
           <label htmlFor="announcement-body" className="mb-1 block text-xs font-semibold text-charcoal-lighter">Message</label>
           <textarea id="announcement-body" required rows={8} maxLength={5000} placeholder="Write the announcement…" value={body} onChange={(e) => setBody(e.target.value)}
-            className="w-full rounded-lg border border-warm-200 bg-white p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
+            className="w-full rounded-lg border border-warm-200 bg-surface p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
         </div>
         {error && <p role="alert" className="text-xs text-danger">{error}</p>}
       </form>

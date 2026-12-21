@@ -2,7 +2,9 @@
 // Period structure and clash detection (a teacher booked in two places) are backend-owned.
 export type PeriodKind = 'LESSON' | 'BREAK' | 'ASSEMBLY' | 'ACTIVITY';
 
-export interface Period { id: string; label: string; kind: PeriodKind; start: string; end: string; } // "HH:mm"
+// Contract §9.24. Times are "HH:mm"; sort_order fixes the order of the school day.
+export interface Period { id: string; label: string; kind: PeriodKind; start_time: string; end_time: string; sort_order: number; }
+export type PeriodPayload = Omit<Period, 'id'>;
 
 export interface TimetableEntry {
   id: string;

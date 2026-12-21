@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { PageContainer } from '../../../components/layout/PageContainer';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
@@ -6,7 +7,7 @@ import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { PrintButton } from '../../../components/print/Print';
 import { DEFAULT_ACADEMIC_YEAR_ID } from '../../../constants/academicYears';
@@ -21,6 +22,7 @@ import { StudentRosterPrint } from './StudentRosterPrint';
 import { StudentFilters, type StudentFilterState } from './StudentFilters';
 import { StudentSummaryBand } from './StudentSummaryBand';
 import { StudentsTable } from './StudentsTable';
+import { AddStudentDrawer } from './add/AddStudentDrawer';
 
 const PAGE_SIZE = 10;
 const initialFilters: StudentFilterState = { search: '', school_section: '', class_id: '', status: '', academic_year_id: DEFAULT_ACADEMIC_YEAR_ID };
@@ -28,6 +30,10 @@ const initialFilters: StudentFilterState = { search: '', school_section: '', cla
 export default function StudentsPage() {
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
+  // Other screens link here with ?new=1 to open the Add Student form.
+  const [query, setQuery] = useSearchParams();
+  const [adding, setAdding] = useState(() => query.get('new') === '1');
+  useEffect(() => { if (query.has('new')) setQuery({}, { replace: true }); }, [query, setQuery]);
   const search = useDebouncedValue(filters.search.trim(), 300);
 
   const params = useMemo<StudentListParams>(() => ({
@@ -66,7 +72,7 @@ export default function StudentsPage() {
         <PrintButton label="Print Rosters"
           load={() => fetchAllPages((p, size) => listStudents({ ...params, page: p, page_size: size }))}
           render={(rows) => <StudentRosterPrint students={rows} filterLabel={filterLabel} />} />
-        <Button variant="primary"><Icon name="person_add" />+ Add Student</Button>
+        <Button variant="primary" onClick={() => setAdding(true)}><Icon name="person_add" />Add Student</Button>
       </>}
     >
       {summary.data && <StudentSummaryBand summary={summary.data} />}
@@ -84,7 +90,7 @@ export default function StudentsPage() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        {loading && !data && <LoadingState label="Loading students…" />}
+        {loading && !data && <TableSkeleton label="Loading students…" />}
         {error && <ErrorState title="Unable to load students" message={`${error.message} Please try again.`} onRetry={reload} />}
         {rows && rows.length === 0 && (
           <EmptyState title="No students found" message="Try changing your search or filters."
@@ -99,6 +105,7 @@ export default function StudentsPage() {
           </div>
         )}
       </Card>
+      {adding && <AddStudentDrawer onClose={() => setAdding(false)} onRegistered={() => { reload(); summary.reload(); }} />}
     </PageContainer>
   );
 }

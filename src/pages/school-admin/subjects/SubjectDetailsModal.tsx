@@ -5,7 +5,7 @@ import { Button } from '../../../components/ui/Button';
 import { Field } from '../../../components/ui/DetailField';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { LevelBadge } from '../../../components/ui/LevelBadge';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TextSkeleton } from '../../../components/ui/Skeleton';
 import { Modal } from '../../../components/ui/Modal';
 import { CATEGORY_LABEL } from '../../../constants/subject';
 import { useAsync } from '../../../hooks/useAsync';
@@ -16,7 +16,7 @@ export function SubjectDetailsModal({ subjectId, onClose }: { subjectId: string 
   const s = data && !error && data.id === subjectId ? data : null;
   return (
     <Modal open={!!subjectId} onClose={onClose} title={s ? s.name : 'Subject Details'} footer={<Button onClick={onClose}>Close</Button>}>
-      {loading && !s && <LoadingState label="Loading subject…" />}
+      {loading && !s && <TextSkeleton label="Loading subject…" lines={4} />}
       {error && <ErrorState title="Unable to load this subject" message={`${error.message} Please try again.`} onRetry={reload} />}
       {s && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

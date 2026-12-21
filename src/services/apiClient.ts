@@ -1,4 +1,4 @@
-import type { ApiErrorBody, ApiResponse, PaginatedResponse } from '../types/api';
+import type { ApiErrorBody, ApiResponse, FieldError, PaginatedResponse } from '../types/api';
 
 export const USE_FIXTURES = import.meta.env.VITE_USE_FIXTURES === 'true';
 
@@ -30,12 +30,14 @@ export class ApiError extends Error {
   readonly kind: ApiErrorKind;
   readonly status: number;
   readonly code: string;
+  readonly details: FieldError[];
 
-  constructor(kind: ApiErrorKind, status = 0, code = 'UNKNOWN', message?: string) {
+  constructor(kind: ApiErrorKind, status = 0, code = 'UNKNOWN', message?: string, details: FieldError[] = []) {
     super(message || fallbackMessage[kind]);
     this.kind = kind;
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -67,7 +69,7 @@ async function send(path: string, init: RequestInit = {}): Promise<unknown> {
       tokenStore.clear();
       onUnauthorized?.();
     }
-    throw new ApiError(kindByStatus(res.status), res.status, body?.error?.code, body?.error?.message);
+    throw new ApiError(kindByStatus(res.status), res.status, body?.error?.code, body?.error?.message, body?.error?.details);
   }
   if (res.status === 204) return undefined;
   return res.json();
@@ -79,4 +81,9 @@ export const apiPatch = async <T>(path: string, body: unknown) =>
   ((await send(path, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })) as ApiResponse<T> | undefined)?.data as T;
 export const apiPost = async <T>(path: string, body: unknown) =>
   ((await send(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })) as ApiResponse<T> | undefined)?.data as T;
+// For multipart uploads: the browser sets the Content-Type boundary itself.
+export const apiPostForm = async <T>(path: string, body: FormData) =>
+  ((await send(path, { method: 'POST', body })) as ApiResponse<T>).data;
 export const apiDelete = async (path: string) => { await send(path, { method: 'DELETE' }); };
+export const apiPut = async <T>(path: string, body: unknown) =>
+  ((await send(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })) as ApiResponse<T> | undefined)?.data as T;

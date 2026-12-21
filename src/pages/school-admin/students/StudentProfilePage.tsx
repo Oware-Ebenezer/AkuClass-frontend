@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Icon } from '../../../components/ui/Icon';
 import { ErrorState } from '../../../components/ui/ErrorState';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { DetailSkeleton } from '../../../components/ui/Skeleton';
 import { useAsync } from '../../../hooks/useAsync';
 import { getStudent } from '../../../services/studentService';
 import { AttendanceSummaryCard } from './profile/AttendanceSummaryCard';
@@ -27,7 +27,7 @@ export default function StudentProfilePage() {
         <span className="font-semibold text-charcoal">Student Profile</span>
       </nav>
 
-      {loading && !data && <LoadingState label="Loading student profile…" />}
+      {loading && !data && <DetailSkeleton label="Loading student profile…" />}
       {error && (
         <>
           <ErrorState title={notFound ? 'Student not found' : 'Unable to load this student'}

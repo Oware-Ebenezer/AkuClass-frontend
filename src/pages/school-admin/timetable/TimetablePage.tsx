@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { PageContainer } from '../../../components/layout/PageContainer';
 import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
@@ -6,7 +7,7 @@ import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { GridSkeleton } from '../../../components/ui/Skeleton';
 import { Select } from '../../../components/ui/Select';
 import { DEFAULT_ACADEMIC_YEAR_ID } from '../../../constants/academicYears';
 import { useAsync } from '../../../hooks/useAsync';
@@ -23,6 +24,7 @@ export default function TimetablePage() {
   const [section, setSection] = useState<SchoolSection>('JHS');
   const [classId, setClassId] = useState('');
   const [editor, setEditor] = useState<EditorState | null>(null);
+  const navigate = useNavigate();
 
   const classes = useAsync(useCallback(() => listClasses({ page: 1, page_size: 100, academic_year_id: DEFAULT_ACADEMIC_YEAR_ID, status: 'ACTIVE' }), []));
   const list = (classes.data?.data ?? []).filter((c) => c.school_section === section);
@@ -33,14 +35,14 @@ export default function TimetablePage() {
   const timetable = data && !error && data.class.id === activeClassId ? data : null;
   const clashes = timetable?.entries.filter((e) => e.conflict) ?? [];
   const saved = () => { setEditor(null); reload(); };
-  const seg = (s: SchoolSection) => `rounded-md px-3 py-1 text-xs font-semibold transition-colors ${section === s ? 'bg-white text-teal shadow-sm' : 'text-charcoal-lighter hover:text-charcoal'}`;
+  const seg = (s: SchoolSection) => `rounded-md px-3 py-1 text-xs font-semibold transition-colors ${section === s ? 'bg-surface text-teal shadow-sm' : 'text-charcoal-lighter hover:text-charcoal'}`;
 
   return (
     <PageContainer
       title="Class Timetable"
       description="Weekly lessons, teacher allocations and break routines for each class."
       actions={<>
-        <Button variant="surface"><Icon name="schedule" size={18} className="text-charcoal-muted" />Period Structure</Button>
+        <Button variant="surface" onClick={() => navigate('/app/settings#bell-schedule')}><Icon name="schedule" size={18} className="text-charcoal-muted" />Period Structure</Button>
         <Button variant="surface"><Icon name="picture_as_pdf" size={18} className="text-charcoal-muted" />Export Master</Button>
         <PrintButton label="Print Timetable" disabled={!timetable} load={() => (timetable ? Promise.resolve(timetable) : Promise.reject(new Error()))} render={(t) => <TimetablePrint timetable={t} />} />
         <Button variant="primary" disabled={!timetable} onClick={() => setEditor({})}><Icon name="add" />Add Timetable Entry</Button>
@@ -73,7 +75,7 @@ export default function TimetablePage() {
       )}
 
       <Card className="overflow-hidden p-0">
-        {(classes.loading || (loading && !timetable)) && !classes.error && <LoadingState label="Loading timetable…" />}
+        {(classes.loading || (loading && !timetable)) && !classes.error && <GridSkeleton label="Loading timetable…" />}
         {classes.error && <ErrorState title="Unable to load classes" message={`${classes.error.message} Please try again.`} onRetry={classes.reload} />}
         {error && <ErrorState title="Unable to load this timetable" message={`${error.message} Please try again.`} onRetry={reload} />}
         {!classes.loading && !classes.error && list.length === 0 && <EmptyState icon="meeting_room" title="No classes found" message={`There are no active ${section} classes.`} />}

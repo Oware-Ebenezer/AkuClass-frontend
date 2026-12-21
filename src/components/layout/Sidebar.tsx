@@ -7,7 +7,7 @@ interface SidebarProps { open: boolean; onClose: () => void; }
 export function Sidebar({ open, onClose }: SidebarProps) {
   return (
     <>
-      {open && <div className="fixed inset-0 z-40 bg-charcoal/40 lg:hidden" onClick={onClose} aria-hidden />}
+      {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={onClose} aria-hidden />}
       <aside
         className={`fixed top-0 left-0 z-50 flex h-screen w-64 flex-col bg-teal transition-transform lg:translate-x-0 ${open ? 'translate-x-0' : '-translate-x-full'}`}
       >
@@ -22,7 +22,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               onClick={onClose}
               className={({ isActive }) =>
                 `flex items-center gap-2 rounded-lg px-4 py-2 text-sm transition-colors ${
-                  isActive ? 'bg-teal-pale font-semibold text-teal-dark shadow-sm' : 'font-semibold text-teal-pale/80 hover:bg-teal-dark hover:text-white'
+                  isActive ? 'bg-teal-pale font-semibold text-teal-dark shadow-sm' : 'font-semibold text-white/80 hover:bg-teal-dark hover:text-white'
                 }`
               }
             >

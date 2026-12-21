@@ -1,7 +1,7 @@
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Button } from '../../components/ui/Button';
 import { Icon } from '../../components/ui/Icon';
-import { LoadingState } from '../../components/ui/LoadingState';
+import { DashboardSkeleton } from '../../components/ui/Skeleton';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { useAsync } from '../../hooks/useAsync';
 import { getDashboardSummary } from '../../services/dashboardService';
@@ -30,7 +30,7 @@ export default function DashboardPage() {
 
   return (
     <PageContainer title="Dashboard" description="Overview of your school's activity and performance." actions={actions}>
-      {loading && <LoadingState />}
+      {loading && <DashboardSkeleton />}
       {error && <ErrorState message={error.message} onRetry={reload} />}
       {data && (
         <>

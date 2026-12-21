@@ -14,7 +14,7 @@ export function NotificationItem({ item, selected, busy, onSelect, onMarkRead }:
 
   return (
     <article
-      className={`relative cursor-pointer rounded-xl border border-warm-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md ${unread ? 'border-l-4 border-l-orange' : 'opacity-90 hover:opacity-100'} ${selected ? 'ring-2 ring-teal' : ''}`}
+      className={`relative cursor-pointer rounded-xl border border-warm-200 bg-surface p-4 shadow-sm transition-shadow hover:shadow-md ${unread ? 'border-l-4 border-l-orange' : 'opacity-90 hover:opacity-100'} ${selected ? 'ring-2 ring-teal' : ''}`}
       onClick={onSelect}
     >
       <div className="flex items-start gap-4">

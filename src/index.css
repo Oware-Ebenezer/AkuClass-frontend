@@ -25,6 +25,10 @@
   --color-warm-200: #e5e1e1;
   --color-warm-300: #d4cece;
 
+  /* Card and input background; white in light mode. Text on orange stays dark in both themes. */
+  --color-surface: #ffffff;
+  --color-on-orange: #1d2128;
+
   /* Status (carried over from the Stitch screen; not in the brand palette) */
   --color-danger: #ba1a1a;
   --color-danger-pale: #ffe9e6;
@@ -32,6 +36,34 @@
 
 @layer base {
   body { @apply bg-warm-100 font-sans text-sm text-charcoal antialiased; }
+}
+
+/*
+ * Dark theme (Settings > Appearance). hooks/useTheme sets data-theme="dark" on <html>. Screen only:
+ * printouts keep the light tokens. Teal stays as a background (white text on it still reads), but
+ * teal, orange and danger used as text get lighter shades so they read on dark surfaces.
+ */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --color-surface: #1f242b;
+    --color-warm-50: #1b1f25;
+    --color-warm-100: #15181d;
+    --color-warm-200: #2e353e;
+    --color-warm-300: #3d4550;
+    --color-charcoal: #e7e9ec;
+    --color-charcoal-darker: #f4f5f7;
+    --color-charcoal-lighter: #c2c7ce;
+    --color-charcoal-muted: #959daa;
+    --color-teal-pale: #1e3a3c;
+    --color-teal-light: #4c9194;
+    --color-orange-pale: #3e2d16;
+    --color-danger-pale: #45201d;
+  }
+  :root[data-theme='dark'] .text-teal { color: #7fc4c7; }
+  :root[data-theme='dark'] .text-teal-dark { color: #a7dadc; }
+  :root[data-theme='dark'] .text-orange-dark { color: #ffb957; }
+  :root[data-theme='dark'] .text-danger { color: #ff8a80; }
 }
 
 /*

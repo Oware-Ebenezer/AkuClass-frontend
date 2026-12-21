@@ -1,6 +1,8 @@
 import type { PaginatedResponse } from '../../types/api';
-import type { Gender, SchoolClass, SchoolSection, Student, StudentDetail, StudentListParams, StudentSummary } from '../../types/student';
+import type { FieldError } from '../../types/api';
+import type { Gender, SchoolClass, SchoolSection, Student, StudentCreatePayload, StudentCreateResult, StudentDetail, StudentListParams, StudentSummary } from '../../types/student';
 import { ApiError } from '../apiClient';
+import { academicYearsFixture } from './academicYears';
 
 // Dev-only data. It stands in for the backend, including filtering and pagination.
 const mk = (name: string, school_section: SchoolSection): SchoolClass => ({ id: name.toLowerCase().replace(/\s+/g, '-'), name, school_section });
@@ -98,4 +100,42 @@ export async function studentDetail(id: string): Promise<StudentDetail> {
     ],
   };
 }
+
+// Stand-in for POST /students (§10.2.1, §6.9): checks what the backend checks, then adds the student to the list.
+const SCHOOL_CODE = 'AKC0482';
+const SAFE = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const tempPassword = () => Array.from(crypto.getRandomValues(new Uint32Array(10)), (n) => SAFE[n % SAFE.length]).join('');
+
+export async function registerStudent(p: StudentCreatePayload): Promise<StudentCreateResult> {
+  await new Promise((r) => setTimeout(r, 700));
+  const cls = classesFixture.find((c) => c.id === p.enrollment.class_id);
+  const year = academicYearsFixture.find((y) => y.id === p.enrollment.academic_year_id);
+  const invalid: FieldError[] = [];
+  if (!cls) invalid.push({ field: 'enrollment.class_id', code: 'NOT_FOUND', message: 'Choose a class.' });
+  if (!year) invalid.push({ field: 'enrollment.academic_year_id', code: 'NOT_FOUND', message: 'Choose an academic year.' });
+  else if (p.admission_date < year.start_date || p.admission_date > year.end_date)
+    invalid.push({ field: 'admission_date', code: 'OUT_OF_RANGE', message: `The admission date must fall within ${year.name}.` });
+  if (invalid.length) throw new ApiError('validation', 422, 'VALIDATION_ERROR', 'Some of the information provided is not valid.', invalid);
+
+  const number = p.admission_number.trim();
+  const taken: FieldError[] = [];
+  if (all.some((s) => s.student_number.toLowerCase() === number.toLowerCase()))
+    taken.push({ field: 'admission_number', code: 'DUPLICATE', message: 'This admission number is already used in your school.' });
+  if (p.email && all.some((s) => s.email === p.email!.toLowerCase()))
+    taken.push({ field: 'email', code: 'DUPLICATE', message: 'This email address is already in use.' });
+  if (taken.length) throw new ApiError('conflict', 409, 'CONFLICT', 'Some details are already in use.', taken);
+
+  const id = `stu-${String(all.length + 1).padStart(5, '0')}`;
+  const display_name = [p.first_name, p.other_names, p.last_name].filter(Boolean).join(' ');
+  all.push({
+    id, student_number: number, full_name: `${p.first_name} ${p.last_name}`, email: p.email ?? '', photo_url: null,
+    school_section: cls!.school_section, class_id: cls!.id, class_name: cls!.name, gender: p.gender, attendance_rate: 0, status: 'ACTIVE',
+  });
+  all.sort((a, b) => a.full_name.split(' ')[1].localeCompare(b.full_name.split(' ')[1]) || a.full_name.localeCompare(b.full_name));
+  return {
+    student: { id, admission_number: number, display_name, class: { id: cls!.id, name: cls!.name } },
+    account: { username: `${SCHOOL_CODE}.${number}`.toLowerCase().replace(/\s+/g, ''), temporary_password: tempPassword() },
+  };
+}
+
 export { all as studentsFixture };

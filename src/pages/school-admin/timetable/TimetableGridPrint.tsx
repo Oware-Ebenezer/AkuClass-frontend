@@ -15,7 +15,7 @@ export function TimetableGridPrint({ periods, cell }: Props) {
           {periods.map((p) => (
             <th key={p.id} className={`${border} bg-black/5 ${p.kind === 'LESSON' ? '' : 'w-12'}`}>
               <div className="font-semibold">{p.label}</div>
-              <div className="font-normal">{p.start}–{p.end}</div>
+              <div className="font-normal">{p.start_time}–{p.end_time}</div>
             </th>
           ))}
         </tr>

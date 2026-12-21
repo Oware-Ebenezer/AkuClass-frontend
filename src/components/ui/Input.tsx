@@ -13,7 +13,7 @@ export const Input = ({ label, icon, error, filled = false, id, className = '', 
         <input
           id={inputId}
           aria-invalid={!!error}
-          className={`h-10 w-full rounded-lg border ${filled ? 'bg-warm-100' : 'bg-white'} pr-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal ${icon ? 'pl-10' : 'pl-3'} ${error ? 'border-danger' : 'border-warm-200'}`}
+          className={`h-10 w-full rounded-lg border ${filled ? 'bg-warm-100' : 'bg-surface'} pr-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal ${icon ? 'pl-10' : 'pl-3'} ${error ? 'border-danger' : 'border-warm-200'}`}
           {...rest}
         />
       </div>

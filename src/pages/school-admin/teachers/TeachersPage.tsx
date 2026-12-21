@@ -6,7 +6,7 @@ import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { DEFAULT_ACADEMIC_YEAR_ID } from '../../../constants/academicYears';
 import { useAsync } from '../../../hooks/useAsync';
@@ -61,7 +61,7 @@ export default function TeachersPage() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        {loading && !data && <LoadingState label="Loading teachers…" />}
+        {loading && !data && <TableSkeleton label="Loading teachers…" />}
         {error && <ErrorState title="Unable to load teachers" message={`${error.message} Please try again.`} onRetry={reload} />}
         {rows && rows.length === 0 && (
           <EmptyState title="No teachers found" message="Try changing your search or filters."

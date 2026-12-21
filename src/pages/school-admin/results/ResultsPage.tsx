@@ -6,7 +6,7 @@ import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
 import { Input } from '../../../components/ui/Input';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { Select } from '../../../components/ui/Select';
 import { ACADEMIC_YEARS, DEFAULT_ACADEMIC_YEAR_ID, DEFAULT_TERM_ID, TERMS } from '../../../constants/academicYears';
@@ -85,7 +85,7 @@ export default function ResultsPage() {
           <Input filled icon="search" aria-label="Search learners" className="w-full md:max-w-md" placeholder="Search learner name or ID..." value={search} onChange={(e) => reset(() => setSearch(e.target.value))} />
           <Select filled aria-label="Entry status" className="w-full md:w-44" options={entryOptions} value={entry} onChange={(e) => reset(() => setEntry(e.target.value as ResultEntryFilter | ''))} />
         </div>
-        {busy && !topError && <LoadingState label="Loading results…" />}
+        {busy && !topError && <TableSkeleton label="Loading results…" />}
         {topError && <ErrorState title="Unable to load this class" message={`${topError.message} Please try again.`} onRetry={classes.error ? classes.reload : subjects.reload} />}
         {!busy && !topError && !activeCs && <EmptyState icon="menu_book" title="No subjects for this class" message="Assign subjects and teachers to the class before entering results." />}
         {error && <ErrorState title="Unable to load results" message={`${error.message} Please try again.`} onRetry={reload} />}

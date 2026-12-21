@@ -72,7 +72,7 @@ export function CreateAssignmentModal({ open, classes, onClose, onSaved }: Props
         <div>
           <label htmlFor="assignment-instructions" className="mb-1 block text-xs font-semibold text-charcoal-lighter">Instructions</label>
           <textarea id="assignment-instructions" rows={4} placeholder="What should learners do, and how will it be marked?" value={instructions} onChange={(e) => setInstructions(e.target.value)}
-            className="w-full rounded-lg border border-warm-200 bg-white p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
+            className="w-full rounded-lg border border-warm-200 bg-surface p-3 text-sm placeholder:text-charcoal-muted focus:outline-2 focus:outline-teal" />
         </div>
         <fieldset className="flex flex-col gap-2 sm:flex-row">
           <legend className="mb-1 text-xs font-semibold text-charcoal-lighter">Publishing</legend>
