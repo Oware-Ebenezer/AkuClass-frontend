@@ -37,7 +37,7 @@ export function AttendanceFilters({ classOptions, classId, date, session, search
           <div className="flex items-center gap-1">
             <button type="button" aria-label="Previous day" className={navBtn} onClick={() => onDate(shiftDate(date, -1))}><Icon name="chevron_left" /></button>
             <input id="roll-date" type="date" value={date} max={today} onChange={(e) => e.target.value && onDate(e.target.value)}
-              className="h-10 min-w-0 flex-1 rounded-lg bg-warm-100 px-3 text-sm focus:bg-white focus:outline-2 focus:outline-teal" />
+              className="h-10 min-w-0 flex-1 rounded-lg bg-warm-100 px-3 text-sm focus:bg-surface focus:outline-2 focus:outline-teal" />
             <button type="button" aria-label="Next day" className={navBtn} disabled={date >= today} onClick={() => onDate(shiftDate(date, 1))}><Icon name="chevron_right" /></button>
             <button type="button" className="h-10 shrink-0 rounded-lg bg-warm-100 px-3 text-xs font-semibold hover:bg-warm-200" onClick={() => onDate(today)}>Today</button>
           </div>
@@ -48,19 +48,19 @@ export function AttendanceFilters({ classOptions, classId, date, session, search
               <Icon name="verified" size={18} className="text-teal" />
               <div className="flex min-w-0 flex-col leading-tight">
                 <span className="truncate text-[11px] font-bold text-teal-dark">{session.label} · {formatClock(session.submitted_at.slice(11, 16))}</span>
-                {session.recorded_by && <span className="truncate text-xs text-charcoal-lighter">{session.recorded_by.full_name}</span>}
+                {session.recorded_by && <span className="truncate text-xs text-charcoal-lighter">{session.recorded_by.display_name}</span>}
               </div>
             </div>
           )}
         </div>
       </div>
       <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-        <Input filled icon="search" aria-label="Search students" className="max-w-lg flex-1" placeholder="Search student by name or ID..." value={search} onChange={(e) => onSearch(e.target.value)} />
+        <Input filled icon="search" aria-label="Search students" className="max-w-lg flex-1" placeholder="Search student by name or admission number..." value={search} onChange={(e) => onSearch(e.target.value)} />
         <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0">
           <button type="button" className={chip(status === '')} onClick={() => onStatus('')}>All Statuses{s ? ` (${s.enrolled})` : ''}</button>
           {ATTENDANCE_ORDER.map((st) => (
             <button key={st} type="button" className={chip(status === st)} onClick={() => onStatus(st)}>
-              <span className={`size-1.5 rounded-full ${status === st ? 'bg-white' : ATTENDANCE_BAR[st]}`} />
+              <span className={`size-1.5 rounded-full ${status === st ? 'bg-surface' : ATTENDANCE_BAR[st]}`} />
               {ATTENDANCE_LABEL[st]}{counts[st] !== undefined ? ` (${counts[st]})` : ''}
             </button>
           ))}

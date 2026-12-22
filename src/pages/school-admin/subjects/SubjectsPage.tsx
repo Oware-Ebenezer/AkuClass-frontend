@@ -1,18 +1,19 @@
 import { useCallback, useMemo, useState } from 'react';
 import { PageContainer } from '../../../components/layout/PageContainer';
 import { Badge } from '../../../components/ui/Badge';
+import { ExportButton } from '../../../components/ExportButton';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
 import { useAsync } from '../../../hooks/useAsync';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { getSubjectCounts, listSubjectItems } from '../../../services/subjectService';
 import type { SubjectListParams } from '../../../types/subject';
-import { AddSubjectModal } from './AddSubjectModal';
+import { SubjectFormModal } from './SubjectFormModal';
 import { SubjectDetailsModal } from './SubjectDetailsModal';
 import { SubjectFilters, type SubjectFilterState } from './SubjectFilters';
 import { SubjectSummaryBand } from './SubjectSummaryBand';
@@ -49,7 +50,7 @@ export default function SubjectsPage() {
       title="Subjects"
       description="Manage curriculum subjects offered by the school, subject codes, school levels, and class allocations."
       actions={<>
-        <Button variant="surface"><Icon name="download" size={18} className="text-charcoal-muted" />Export Subject List</Button>
+        <ExportButton label="Export Subject List" path="/subjects" filters={params} fileName="subjects" />
         <Button variant="primary" onClick={() => setAdding(true)}><Icon name="add" />Add Subject</Button>
       </>}
     >
@@ -62,7 +63,7 @@ export default function SubjectsPage() {
       </div>
 
       <Card className="overflow-hidden p-0">
-        {loading && !data && <LoadingState label="Loading subjects…" />}
+        {loading && !data && <TableSkeleton label="Loading subjects…" avatar={false} />}
         {error && <ErrorState title="Unable to load subjects" message={`${error.message} Please try again.`} onRetry={reload} />}
         {rows && rows.length === 0 && (
           <EmptyState title="No subjects found" message="Try changing your search or filters."
@@ -70,14 +71,14 @@ export default function SubjectsPage() {
         )}
         {rows && rows.length > 0 && data && (
           <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
-            <SubjectsTable rows={rows} onView={setViewId} />
+            <SubjectsTable rows={rows} onView={setViewId} onChanged={() => { reload(); counts.reload(); }} />
             <div className="border-t border-warm-200"><Pagination pagination={data.pagination} onPageChange={setPage} itemLabel="subjects" /></div>
           </div>
         )}
       </Card>
 
       <SubjectDetailsModal subjectId={viewId} onClose={() => setViewId(null)} />
-      <AddSubjectModal open={adding} onClose={() => setAdding(false)} onSaved={saved} />
+      {adding && <SubjectFormModal onClose={() => setAdding(false)} onSaved={saved} />}
     </PageContainer>
   );
 }

@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Breadcrumb } from '../../../components/layout/Breadcrumb';
 import { ErrorState } from '../../../components/ui/ErrorState';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { DetailSkeleton } from '../../../components/ui/Skeleton';
 import { useAsync } from '../../../hooks/useAsync';
 import { getAssignment } from '../../../services/assignmentService';
 import { AssignmentHero } from './detail/AssignmentHero';
@@ -18,7 +18,7 @@ export default function AssignmentDetailPage() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
       <Breadcrumb items={[{ label: 'Academics' }, { label: 'Assignments', to: '/app/assignments' }, { label: data?.title ?? 'Assignment' }]} />
-      {loading && !data && <LoadingState label="Loading assignment…" />}
+      {loading && !data && <DetailSkeleton label="Loading assignment…" />}
       {error && (
         <>
           <ErrorState title={notFound ? 'Assignment not found' : 'Unable to load this assignment'} message={notFound ? error.message : `${error.message} Please try again.`} onRetry={notFound ? undefined : reload} />

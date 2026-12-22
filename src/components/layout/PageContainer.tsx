@@ -11,7 +11,7 @@ export function PageContainer({ title, description, eyebrow, actions, children }
           <h1 className="text-[28px] leading-9 font-bold tracking-tight">{title}</h1>
           {description && <p className="mt-1 text-charcoal-muted">{description}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2 self-start md:shrink-0 md:self-auto">{actions}</div>}
       </div>
       {children}
     </div>

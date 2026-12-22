@@ -1,10 +1,12 @@
-import type { DashboardSummary } from '../../types';
+import type { DashboardSummary, Division } from '../../types';
+import { canSee, needAdmin, scopeNow } from './scope';
+import { visibleTeachers } from './teachers';
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
 
 // Dev-only data mirroring the approved Stitch screen. Remove once the endpoint is live.
-export const dashboardFixture = (): DashboardSummary => ({
-  term: { name: 'Term 1', week: 4, inSession: true },
+const whole = (): DashboardSummary => ({
+  term: { name: canSee('JHS') ? 'Term 1' : 'Semester 1', week: 4, inSession: true },
   students: { total: 842, enrolledThisTerm: 18 },
   teachers: { total: 48, newThisYear: 3 },
   classes: { total: 24, jhs: 12, shs: 12 },
@@ -36,3 +38,29 @@ export const dashboardFixture = (): DashboardSummary => ({
     { id: 'r4', title: 'Teacher profile added', description: 'Emmanuel Osei assigned to Mathematics Dept', highlight: 'Mathematics Dept', occurredAt: ago(120) },
   ],
 });
+
+// The same day for one division: only what its admin may see (contract §7.5).
+const ONE: Record<Division, { students: number; joined: number; absent: number; late: number; excused: number }> = {
+  JHS: { students: 426, joined: 10, absent: 9, late: 6, excused: 3 },
+  SHS: { students: 416, joined: 8, absent: 15, late: 9, excused: 4 },
+};
+export function dashboardFixture(): DashboardSummary {
+  needAdmin();
+  const d = whole();
+  const { divisions } = scopeNow();
+  if (divisions.length !== 1) return d;
+  const [division] = divisions;
+  const other = division === 'JHS' ? 'SHS' : 'JHS';
+  const { students, joined, ...away } = ONE[division];
+  const mine = (...text: string[]) => { const t = text.join(' '); return t.includes(division) || !t.includes(other); };
+  return {
+    ...d,
+    students: { total: students, enrolledThisTerm: joined },
+    teachers: { total: visibleTeachers().length, newThisYear: 2 },
+    classes: { total: 12, jhs: division === 'JHS' ? 12 : 0, shs: division === 'SHS' ? 12 : 0 },
+    attendanceToday: { ...d.attendanceToday, ...away, enrolled: students, present: d.attendanceToday[division === 'JHS' ? 'jhs' : 'shs'].present },
+    announcements: d.announcements.filter((a) => mine(a.audience)).map((a) => (a.audience.includes(other) ? { ...a, audience: `${division} 1-3` } : a)),
+    events: d.events.filter((e) => mine(e.title)),
+    activity: d.activity.filter((a) => mine(a.description)),
+  };
+}

@@ -3,10 +3,10 @@ import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { Icon } from '../../../components/ui/Icon';
 
-// `to` is set once the destination works; Add Teacher and Create Class wait for their create forms.
-const secondary: { icon: string; label: string; to?: string }[] = [
-  { icon: 'badge', label: '+ Add Teacher' },
-  { icon: 'meeting_room', label: '+ Create Class' },
+// ?new=1 opens the form on the page it leads to.
+const secondary: { icon: string; label: string; to: string }[] = [
+  { icon: 'badge', label: '+ Add Teacher', to: '/app/teachers?new=1' },
+  { icon: 'meeting_room', label: '+ Create Class', to: '/app/classes?new=1' },
   { icon: 'fact_check', label: 'Record Attendance', to: '/app/attendance' },
   { icon: 'campaign', label: 'Publish Announcement', to: '/app/announcements?new=1' },
 ];
@@ -19,9 +19,9 @@ export function QuickActions() {
         <Icon name="bolt" className="text-teal" />Quick Actions
       </div>
       <div className="flex flex-1 flex-wrap items-center justify-start gap-2 md:justify-end">
-        <Button variant="primary"><Icon name="person_add" />+ Add Student</Button>
+        <Button variant="primary" onClick={() => navigate('/app/students?new=1')}><Icon name="person_add" />+ Add Student</Button>
         {secondary.map((a) => (
-          <Button key={a.label} onClick={() => { if (a.to) navigate(a.to); }}><Icon name={a.icon} size={18} className="text-teal" />{a.label}</Button>
+          <Button key={a.label} onClick={() => navigate(a.to)}><Icon name={a.icon} size={18} className="text-teal" />{a.label}</Button>
         ))}
       </div>
     </Card>

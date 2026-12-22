@@ -1,18 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError } from '../services/apiClient';
 
-export function useAsync<T>(loader: () => Promise<T>) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [loading, setLoading] = useState(true);
+interface Settled<T> { loader: unknown; key: unknown; attempt: number; data: T | null; error: ApiError | null; }
 
-  const load = useCallback(() => {
-    setLoading(true);
-    setError(null);
-    loader().then(setData).catch((e: unknown) => setError(e instanceof ApiError ? e : new ApiError('unknown')))
-      .finally(() => setLoading(false));
-  }, [loader]);
+/**
+ * Runs `loader` (wrap it in useCallback) and again whenever it, `refreshKey` or reload() changes.
+ * Only the latest run counts: a slow, older response never replaces a newer one.
+ * The previous data stays available while the next run is loading.
+ */
+export function useAsync<T>(loader: () => Promise<T>, refreshKey: string | number = 0) {
+  const [attempt, setAttempt] = useState(0);
+  const [settled, setSettled] = useState<Settled<T>>({ loader: null, key: null, attempt: -1, data: null, error: null });
 
-  useEffect(load, [load]);
-  return { data, error, loading, reload: load };
+  useEffect(() => {
+    let current = true;
+    const run = { loader, key: refreshKey, attempt };
+    loader().then(
+      (data) => { if (current) setSettled({ ...run, data, error: null }); },
+      (e: unknown) => { if (current) setSettled((s) => ({ ...run, data: s.data, error: e instanceof ApiError ? e : new ApiError('unknown') })); },
+    );
+    return () => { current = false; };
+  }, [loader, refreshKey, attempt]);
+
+  const loading = settled.loader !== loader || settled.key !== refreshKey || settled.attempt !== attempt;
+  const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  return { data: settled.data, error: loading ? null : settled.error, loading, reload };
 }

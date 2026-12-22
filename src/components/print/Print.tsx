@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useSession } from '../../context/SessionContext';
+import { useSession } from '../../context/session';
 import { usePrintJob } from '../../hooks/usePrintJob';
 import { formatDate } from '../../utils/format';
 import { Button } from '../ui/Button';
@@ -15,17 +15,17 @@ import { Icon } from '../ui/Icon';
 interface PrintDocumentProps { title: string; subtitle?: string; landscape?: boolean; children: ReactNode; }
 
 export function PrintDocument({ title, subtitle, landscape, children }: PrintDocumentProps) {
-  const { schoolName, academicYear, termName } = useSession();
+  const { schoolName, period } = useSession();
   return createPortal(
     <div className={`print-document text-[11px] text-black ${landscape ? 'print-landscape' : ''}`}>
       <div className="mb-4 flex items-end justify-between gap-4 border-b-2 border-black pb-2">
         <div>
-          <div className="text-[10px] font-semibold tracking-wider uppercase">{schoolName}</div>
+          <div className="text-[10px] font-semibold tracking-wider uppercase">{schoolName || 'AkuClass'}</div>
           <div className="text-lg font-bold">{title}</div>
           {subtitle && <div className="text-xs">{subtitle}</div>}
         </div>
         <div className="text-right text-[10px]">
-          <div>{academicYear} · {termName}</div>
+          <div>{period}</div>
           <div>Printed {formatDate(new Date().toISOString(), { day: 'numeric', month: 'long', year: 'numeric' })}</div>
         </div>
       </div>

@@ -1,31 +1,32 @@
+import { useSession } from '../../../context/session';
 import { Link } from 'react-router-dom';
 import { AccountStatusBadge } from '../../../components/ui/AccountStatusBadge';
 import { Avatar } from '../../../components/ui/Avatar';
 import { Badge } from '../../../components/ui/Badge';
-import { Icon } from '../../../components/ui/Icon';
 import { LevelBadge } from '../../../components/ui/LevelBadge';
 import { Table, type Column } from '../../../components/ui/Table';
 import type { Teacher } from '../../../types/teacher';
+import { TeacherActions } from './TeacherActions';
 
 const MAX_CLASSES = 3;
 const none = <span className="text-charcoal-muted">—</span>;
 
-const columns: Column<Teacher>[] = [
+const columnsFor = (onChanged: () => void): Column<Teacher>[] => [
   {
     key: 'teacher', header: 'Teacher',
     render: (t) => (
       <div className="flex items-center gap-3">
-        <Avatar name={t.full_name} src={t.photo_url} size={40} />
+        <Avatar name={t.display_name} src={t.photo_url} size={40} />
         <div className="flex min-w-0 flex-col">
-          <Link to={`/app/teachers/${t.id}`} className="font-semibold whitespace-nowrap hover:text-teal">{t.full_name}</Link>
+          <Link to={`/app/teachers/${t.id}`} className="font-semibold whitespace-nowrap hover:text-teal">{t.display_name}</Link>
           <span className="max-w-[220px] truncate text-xs text-charcoal-muted">{t.email}</span>
         </div>
       </div>
     ),
   },
-  { key: 'id', header: 'Employee ID', className: 'whitespace-nowrap', render: (t) => <span className="text-xs font-semibold text-charcoal-lighter">{t.employee_number}</span> },
+  { key: 'id', header: 'Staff No.', className: 'whitespace-nowrap', render: (t) => <span className="text-xs font-semibold text-charcoal-lighter">{t.staff_number}</span> },
   { key: 'phone', header: 'Phone', className: 'whitespace-nowrap', render: (t) => t.phone },
-  { key: 'level', header: 'Level', className: 'whitespace-nowrap', render: (t) => <LevelBadge level={t.level} /> },
+  { key: 'level', header: 'Level', className: 'whitespace-nowrap', render: (t) => (t.level ? <LevelBadge level={t.level} /> : none) },
   {
     key: 'subjects', header: 'Assigned Subjects',
     render: (t) => t.subjects.length === 0 ? none : (
@@ -52,10 +53,15 @@ const columns: Column<Teacher>[] = [
     render: (t) => (
       <div className="inline-flex items-center gap-1">
         <Link to={`/app/teachers/${t.id}`} className="rounded-md bg-teal-pale px-3 py-1 text-[11px] font-bold text-teal-dark transition-colors hover:bg-teal hover:text-white">View</Link>
-        <button type="button" aria-label={`More actions for ${t.full_name}`} className="rounded p-1 text-charcoal-muted hover:bg-warm-100 hover:text-charcoal"><Icon name="more_vert" size={18} /></button>
+        <TeacherActions teacher={t} onChanged={onChanged} />
       </div>
     ),
   },
 ];
 
-export const TeachersTable = ({ rows }: { rows: Teacher[] }) => <Table columns={columns} rows={rows} getRowKey={(t) => t.id} />;
+export function TeachersTable({ rows, onChanged }: { rows: Teacher[]; onChanged: () => void }) {
+  const { combinedSchool } = useSession();
+  // In a school with one division every teacher has the same level.
+  const columns = columnsFor(onChanged).filter((c) => combinedSchool || c.key !== 'level');
+  return <Table columns={columns} rows={rows} getRowKey={(t) => t.id} />;
+}

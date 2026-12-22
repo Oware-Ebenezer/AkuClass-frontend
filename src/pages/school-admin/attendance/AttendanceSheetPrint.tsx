@@ -12,7 +12,7 @@ export function AttendanceSheetPrint({ session: s }: { session: AttendanceSessio
         <PrintFacts items={[
           ['Class', s.class_name],
           ['Session', s.label],
-          ['Recorded by', s.recorded_by?.full_name ?? 'Not recorded'],
+          ['Recorded by', s.recorded_by?.display_name ?? 'Not recorded'],
           ['Submitted', formatDateTime(s.submitted_at)],
           ['Enrolled', enrolled],
           ['Present / Absent', `${present} / ${absent}`],
@@ -21,10 +21,10 @@ export function AttendanceSheetPrint({ session: s }: { session: AttendanceSessio
       </PrintSection>
       <PrintSection>
         <PrintTable
-          headers={['No.', 'Student ID', 'Name', 'Status', 'Arrival', 'Note']}
+          headers={['No.', 'Admission No.', 'Name', 'Status', 'Arrival', 'Note']}
           rows={[...s.records]
-            .sort((a, b) => a.full_name.localeCompare(b.full_name))
-            .map((r, n) => [n + 1, r.student_number, r.full_name, ATTENDANCE_LABEL[r.status], r.arrival_time ? formatClock(r.arrival_time) : '', r.note ?? ''])}
+            .sort((a, b) => a.display_name.localeCompare(b.display_name))
+            .map((r, n) => [n + 1, r.admission_number, r.display_name, ATTENDANCE_LABEL[r.status], r.arrival_time ? formatClock(r.arrival_time) : '', r.note ?? ''])}
           empty="No students on this register."
         />
       </PrintSection>

@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Breadcrumb } from '../../../components/layout/Breadcrumb';
 import { ErrorState } from '../../../components/ui/ErrorState';
-import { LoadingState } from '../../../components/ui/LoadingState';
+import { DetailSkeleton } from '../../../components/ui/Skeleton';
 import { StatTile } from '../../../components/ui/StatTile';
 import { useAsync } from '../../../hooks/useAsync';
 import { getTeacher } from '../../../services/teacherService';
@@ -21,7 +21,7 @@ export default function TeacherProfilePage() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-8">
       <Breadcrumb items={[{ label: 'Academics' }, { label: 'Teachers', to: '/app/teachers' }, { label: 'Teacher Profile' }]} />
-      {loading && !data && <LoadingState label="Loading teacher profile…" />}
+      {loading && !data && <DetailSkeleton label="Loading teacher profile…" />}
       {error && (
         <>
           <ErrorState title={notFound ? 'Teacher not found' : 'Unable to load this teacher'} message={notFound ? error.message : `${error.message} Please try again.`} onRetry={notFound ? undefined : reload} />
@@ -30,7 +30,7 @@ export default function TeacherProfilePage() {
       )}
       {data && !error && (
         <>
-          <TeacherHero teacher={data} />
+          <TeacherHero teacher={data} onChanged={reload} />
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
             <div className="flex flex-col gap-6 lg:col-span-5">
               <TeacherInfoCard teacher={data} />

@@ -4,7 +4,7 @@ import { Card } from '../../../../components/ui/Card';
 import { EmptyState } from '../../../../components/ui/EmptyState';
 import { ErrorState } from '../../../../components/ui/ErrorState';
 import { Icon } from '../../../../components/ui/Icon';
-import { LoadingState } from '../../../../components/ui/LoadingState';
+import { TextSkeleton } from '../../../../components/ui/Skeleton';
 import { useAsync } from '../../../../hooks/useAsync';
 import { getAttendanceSession } from '../../../../services/attendanceService';
 import { todayIso } from '../../../../utils/format';
@@ -17,7 +17,7 @@ export function ClassTodayAttendance({ classId }: { classId: string }) {
       View Register<Icon name="arrow_forward" size={16} />
     </Link>
   );
-  if (loading && !data) return <Card><LoadingState label="Loading today's attendance…" /></Card>;
+  if (loading && !data) return <Card><TextSkeleton label="Loading today's attendance…" lines={3} /></Card>;
   if (error) return <Card><ErrorState title="Unable to load today's attendance" message={`${error.message} Please try again.`} onRetry={reload} /></Card>;
   if (!data) return <Card><EmptyState icon="event_busy" title="No roll call recorded today" message="Today's attendance will appear here once a roll call is recorded." action={link} /></Card>;
   return (

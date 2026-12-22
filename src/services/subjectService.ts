@@ -1,8 +1,8 @@
 import type { PaginatedResponse } from '../types/api';
-import type { CreateSubjectPayload, SubjectDetail, SubjectListItem, SubjectListParams } from '../types/subject';
-import { USE_FIXTURES, apiGet, apiGetPage, apiPost } from './apiClient';
+import type { CreateSubjectPayload, SubjectDetail, SubjectListItem, SubjectListParams, SubjectPatch } from '../types/subject';
+import { USE_FIXTURES, apiGet, apiGetPage, apiPatch, apiPost } from './apiClient';
 
-export interface SubjectCounts { total: number; jhs: number; shs: number; both: number; active: number; inactive: number; }
+export interface SubjectCounts { total: number; jhs: number; shs: number; both: number; core: number; active: number; inactive: number; }
 
 export async function listSubjectItems(params: SubjectListParams): Promise<PaginatedResponse<SubjectListItem>> {
   if (USE_FIXTURES) return (await import('./fixtures/subjects')).querySubjects(params);
@@ -29,6 +29,7 @@ export async function getSubjectCounts(): Promise<SubjectCounts> {
     jhs: rows.filter((subject) => subject.level === 'JHS').length,
     shs: rows.filter((subject) => subject.level === 'SHS').length,
     both: rows.filter((subject) => subject.level === 'BOTH').length,
+    core: rows.filter((subject) => subject.category === 'CORE').length,
     active: rows.filter((subject) => subject.status === 'ACTIVE').length,
     inactive: rows.filter((subject) => subject.status === 'INACTIVE').length,
   };
@@ -36,4 +37,9 @@ export async function getSubjectCounts(): Promise<SubjectCounts> {
 
 export async function listSubjects() {
   return (await listSubjectItems({ page: 1, page_size: 100 })).data;
+}
+
+export async function updateSubject(subjectId: string, patch: SubjectPatch): Promise<void> {
+  if (USE_FIXTURES) return (await import('./fixtures/subjects')).patchSubject(subjectId, patch);
+  await apiPatch<unknown>(`/subjects/${encodeURIComponent(subjectId)}`, patch);
 }

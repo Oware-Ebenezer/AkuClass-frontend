@@ -10,6 +10,12 @@ export async function listAnnouncements(params: AnnouncementListParams): Promise
   return apiGetPage<AnnouncementListItem>(`/announcements${toQuery(params)}`);
 }
 
+/** Published announcements addressed to the signed-in user (docs/api-contract.md §10.10). */
+export async function listMyAnnouncements(params: AnnouncementListParams): Promise<PaginatedResponse<AnnouncementListItem>> {
+  if (USE_FIXTURES) return (await fx()).myAnnouncements(params);
+  return apiGetPage<AnnouncementListItem>(`/me/announcements${toQuery(params)}`);
+}
+
 export async function getAnnouncement(id: string): Promise<AnnouncementDetail> {
   if (USE_FIXTURES) return (await fx()).announcementDetail(id);
   return apiGet<AnnouncementDetail>(`/announcements/${encodeURIComponent(id)}`);

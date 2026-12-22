@@ -1,22 +1,23 @@
-import type { AssignmentAttachment } from './assignment';
+import type { Attachment } from './file';
 
-// PROPOSED shapes: the contract lists announcement endpoints without bodies or query params.
+// Contract §9.20, §10.10. Query params and the embedded author are still PROPOSED.
 export type AnnouncementStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
-export type AnnouncementAudience = 'ENTIRE_SCHOOL' | 'JHS' | 'SHS' | 'CLASS' | 'STAFF';
+// Contract §9.21. target_id is set only for CLASS and USER.
+export type AudienceType = 'SCHOOL' | 'JHS' | 'SHS' | 'CLASS' | 'USER' | 'STAFF';
+export interface Audience { audience_type: AudienceType; target_id: string | null; }
 
 export interface AnnouncementListItem {
   id: string;
   title: string;
   status: AnnouncementStatus;
-  audience: AnnouncementAudience;
-  class: { id: string; name: string } | null; // only for audience CLASS
-  author: { id: string; full_name: string };
+  audiences: Audience[];
+  author: { id: string; display_name: string };
   created_at: string;
   published_at: string | null;
 }
 
-export interface AnnouncementListParams { page: number; page_size: number; search?: string; status?: AnnouncementStatus; audience?: AnnouncementAudience; }
+export interface AnnouncementListParams { page: number; page_size: number; search?: string; status?: AnnouncementStatus; audience_type?: AudienceType; }
 
-export interface AnnouncementDetail extends AnnouncementListItem { body: string; attachments: AssignmentAttachment[]; }
+export interface AnnouncementDetail extends AnnouncementListItem { content: string; attachments: Attachment[]; }
 
-export interface SaveAnnouncementPayload { title: string; audience: AnnouncementAudience; class_id: string | null; body: string; }
+export interface SaveAnnouncementPayload { title: string; content: string; audiences: Audience[]; }

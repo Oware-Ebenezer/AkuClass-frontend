@@ -1,11 +1,12 @@
-import type { SelectHTMLAttributes } from 'react';
+import { useId, type SelectHTMLAttributes } from 'react';
 import { Icon } from './Icon';
 
 export interface SelectOption { value: string; label: string; }
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> { label?: string; options: SelectOption[]; error?: string; filled?: boolean; }
 
 export const Select = ({ label, options, error, filled = false, id, className = '', ...rest }: SelectProps) => {
-  const selectId = id ?? rest.name;
+  const auto = useId();
+  const selectId = id ?? rest.name ?? auto; // the label must always point at the field
   return (
     <div className={className}>
       {label && <label htmlFor={selectId} className="mb-1 block text-xs font-semibold text-charcoal-lighter">{label}</label>}
@@ -13,7 +14,7 @@ export const Select = ({ label, options, error, filled = false, id, className = 
         <select
           id={selectId}
           aria-invalid={!!error}
-          className={`h-10 w-full appearance-none rounded-lg border ${filled ? 'bg-warm-100' : 'bg-white'} pr-9 pl-3 text-sm focus:outline-2 focus:outline-teal ${error ? 'border-danger' : 'border-warm-200'}`}
+          className={`h-10 w-full appearance-none rounded-lg border ${filled ? 'bg-warm-100' : 'bg-surface'} pr-9 pl-3 text-sm focus:outline-2 focus:outline-teal ${error ? 'border-danger' : 'border-warm-200'}`}
           {...rest}
         >
           {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}

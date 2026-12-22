@@ -7,19 +7,20 @@ export interface ResultListParams extends ResultContext { page: number; page_siz
 
 export interface ResultRow {
   student_id: string;
-  student_number: string;
-  full_name: string;
+  admission_number: string;
+  display_name: string;
   photo_url: string | null;
   result_id: string | null; // null = nothing entered yet
-  continuous_score: number | null;
-  continuous_max: number;
+  class_score: number | null;
+  class_score_max: number;
   exam_score: number | null;
-  exam_max: number;
+  exam_score_max: number;
   total: number | null;
   total_max: number;
   grade: string | null;
   grade_label: string | null;
   remark: string | null; // teacher's remark
+  corrected: boolean; // changed after its term closed (contract §10.8)
 }
 
 export interface ResultsSummary {
@@ -29,7 +30,23 @@ export interface ResultsSummary {
   highest: number | null;
   lowest: number | null;
   total_max: number;
+  released_at: string | null; // contract §10.8: when this class's results for the term were released
   distribution: { grade: string; count: number }[];
 }
 
-export interface SaveResultPayload { continuous_score: number; exam_score: number; remark: string | null; }
+/** `reason` is needed once the term is closed, and only an admin can send it (contract §9.18). */
+export interface SaveResultPayload { class_score: number; exam_score: number; remark: string | null; reason?: string; }
+
+// Contract §9.31. The old values are null when a missing result was entered.
+export interface ResultCorrection {
+  id: string;
+  old_class_score: number | null;
+  new_class_score: number;
+  old_exam_score: number | null;
+  new_exam_score: number;
+  old_remark: string | null;
+  new_remark: string | null;
+  reason: string;
+  corrected_by: { id: string; display_name: string } | null;
+  corrected_at: string;
+}

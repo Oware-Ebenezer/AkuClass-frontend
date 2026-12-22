@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Card } from '../../../../components/ui/Card';
 import { Icon } from '../../../../components/ui/Icon';
-import { GENDER_LABEL, SECTION_LABEL, STATUS_LABEL } from '../../../../constants/student';
+import { GENDER_LABEL, DIVISION_LABEL, STATUS_LABEL } from '../../../../constants/student';
 import type { StudentDetail } from '../../../../types/student';
 import { ageFrom, formatDate } from '../../../../utils/format';
 
@@ -24,13 +24,13 @@ export function StudentInformationCard({ student: s }: { student: StudentDetail 
     <Card className="space-y-4">
       <CardTitle icon="badge">Student Information</CardTitle>
       <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-        <Field label="Full Name"><b>{s.full_name}</b></Field>
-        <Field label="Student ID"><b className="whitespace-nowrap">{s.student_number}</b></Field>
+        <Field label="Full Name"><b>{s.display_name}</b></Field>
+        <Field label="Admission Number"><b className="whitespace-nowrap">{s.admission_number}</b></Field>
         <Field label="Date of Birth">{formatDate(s.date_of_birth, long)} <span className="text-xs text-charcoal-muted">(Age {ageFrom(s.date_of_birth)})</span></Field>
         <Field label="Gender">{GENDER_LABEL[s.gender]}</Field>
         <Field label="Admission Date">{formatDate(s.admission_date, long)}</Field>
-        <Field label="Current Class"><b className="text-teal">{s.class_name}</b></Field>
-        <Field label="Section">{SECTION_LABEL[s.school_section]}</Field>
+        <Field label="Current Class">{s.class_name ? <b className="text-teal">{s.class_name}</b> : 'No class this year'}</Field>
+        <Field label="Division">{DIVISION_LABEL[s.division]}</Field>
         <Field label="Enrollment Status">{STATUS_LABEL[s.status]}</Field>
       </div>
     </Card>

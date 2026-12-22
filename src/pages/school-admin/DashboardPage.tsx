@@ -1,11 +1,13 @@
 import { PageContainer } from '../../components/layout/PageContainer';
 import { Button } from '../../components/ui/Button';
 import { Icon } from '../../components/ui/Icon';
-import { LoadingState } from '../../components/ui/LoadingState';
+import { DashboardSkeleton } from '../../components/ui/Skeleton';
 import { ErrorState } from '../../components/ui/ErrorState';
+import { useSession } from '../../context/session';
 import { useAsync } from '../../hooks/useAsync';
 import { getDashboardSummary } from '../../services/dashboardService';
 import { QuickActions } from './dashboard/QuickActions';
+import { SetupSteps } from './dashboard/SetupSteps';
 import { SummaryCards } from './dashboard/SummaryCards';
 import { AttendanceOverview } from './dashboard/AttendanceOverview';
 import { AnnouncementsList } from './dashboard/AnnouncementsList';
@@ -14,6 +16,7 @@ import { RecentActivity } from './dashboard/RecentActivity';
 
 export default function DashboardPage() {
   const { data, error, loading, reload } = useAsync(getDashboardSummary);
+  const { year } = useSession();
 
   const actions = data && (
     <>
@@ -23,14 +26,16 @@ export default function DashboardPage() {
           {data.term.name} in Session · Week {data.term.week}
         </span>
       )}
-      <Button variant="surface"><Icon name="download" size={18} className="text-charcoal-muted" />Export Report</Button>
       <Button variant="icon" aria-label="Refresh dashboard" onClick={reload}><Icon name="refresh" /></Button>
     </>
   );
 
+  // Without an open year there is nothing to sum up yet.
+  if (!year) return <PageContainer title="Dashboard" description="Get your school ready."><SetupSteps /><QuickActions /></PageContainer>;
   return (
     <PageContainer title="Dashboard" description="Overview of your school's activity and performance." actions={actions}>
-      {loading && <LoadingState />}
+      <SetupSteps />
+      {loading && <DashboardSkeleton />}
       {error && <ErrorState message={error.message} onRetry={reload} />}
       {data && (
         <>

@@ -16,5 +16,5 @@ export async function loadTeacherSchedule(teacher: TeacherDetail): Promise<Teach
     t.periods.forEach((p) => periods.set(p.id, p));
     t.entries.filter((e) => e.teacher?.id === teacher.id).forEach((e) => lessons.push({ ...e, class_name: t.class.name }));
   }
-  return { periods: [...periods.values()].sort((a, b) => a.start.localeCompare(b.start)), lessons };
+  return { periods: [...periods.values()].sort((a, b) => a.sort_order - b.sort_order), lessons };
 }

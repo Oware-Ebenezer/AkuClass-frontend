@@ -1,27 +1,28 @@
+import { useSession } from '../../../context/session';
 import { Card } from '../../../components/ui/Card';
 import { Icon } from '../../../components/ui/Icon';
 import { Input } from '../../../components/ui/Input';
 import { Select, type SelectOption } from '../../../components/ui/Select';
-import { ACADEMIC_YEARS } from '../../../constants/academicYears';
 import type { ClassStatus } from '../../../types/class';
-import type { SchoolSection } from '../../../types/student';
+import type { Division } from '../../../types';
 
-export interface ClassFilterState { search: string; school_section: SchoolSection | ''; status: ClassStatus | ''; academic_year_id: string; }
+export interface ClassFilterState { search: string; division: Division | ''; status: ClassStatus | ''; academic_year_id: string; }
 
-const sections: SelectOption[] = [{ value: '', label: 'All Sections' }, { value: 'JHS', label: 'JHS' }, { value: 'SHS', label: 'SHS' }];
+const divisionOptions: SelectOption[] = [{ value: '', label: 'All Divisions' }, { value: 'JHS', label: 'JHS' }, { value: 'SHS', label: 'SHS' }];
 const statuses: SelectOption[] = [{ value: '', label: 'All Statuses' }, { value: 'ACTIVE', label: 'Active' }, { value: 'INACTIVE', label: 'Inactive' }];
 
-interface Props { value: ClassFilterState; onChange: (patch: Partial<ClassFilterState>) => void; onClear: () => void; }
+interface Props { value: ClassFilterState; yearOptions: SelectOption[]; onChange: (patch: Partial<ClassFilterState>) => void; onClear: () => void; }
 
-export function ClassFilters({ value, onChange, onClear }: Props) {
+export function ClassFilters({ value, yearOptions, onChange, onClear }: Props) {
+  const twoDivisions = useSession().divisions.length > 1;
   return (
     <Card className="p-4">
       <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-2 lg:grid-cols-12">
-        <Input filled icon="search" aria-label="Search classes" className="lg:col-span-4" placeholder="Search classes, teachers, level..."
+        <Input filled icon="search" aria-label="Search classes" className={twoDivisions ? 'lg:col-span-4' : 'lg:col-span-6'} placeholder="Search classes, teachers, level..."
           value={value.search} onChange={(e) => onChange({ search: e.target.value })} />
-        <Select filled aria-label="Section" className="lg:col-span-2" options={sections} value={value.school_section}
-          onChange={(e) => onChange({ school_section: e.target.value as SchoolSection | '' })} />
-        <Select filled aria-label="Academic year" className="lg:col-span-2" options={ACADEMIC_YEARS.map((y) => ({ value: y.id, label: y.label }))}
+        {twoDivisions && <Select filled aria-label="Division" className="lg:col-span-2" options={divisionOptions} value={value.division}
+          onChange={(e) => onChange({ division: e.target.value as Division | '' })} />}
+        <Select filled aria-label="Academic year" className="lg:col-span-2" options={yearOptions}
           value={value.academic_year_id} onChange={(e) => onChange({ academic_year_id: e.target.value })} />
         <Select filled aria-label="Status" className="lg:col-span-2" options={statuses} value={value.status}
           onChange={(e) => onChange({ status: e.target.value as ClassStatus | '' })} />

@@ -4,6 +4,7 @@ import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { Icon } from '../../../components/ui/Icon';
 import { kindOf, linkOf } from '../../../constants/notification';
+import { useSession } from '../../../context/session';
 import type { Notification } from '../../../types/notification';
 import { formatDate, formatTime, timeAgo } from '../../../utils/format';
 
@@ -13,6 +14,7 @@ const Label = ({ children }: { children: string }) => <span className="text-[11p
 
 export function NotificationDetail({ item, busy, onMarkRead }: Props) {
   const navigate = useNavigate();
+  const { isTeacher } = useSession();
   if (!item) {
     return (
       <Card className="flex flex-col items-center gap-2 py-12 text-center">
@@ -22,7 +24,7 @@ export function NotificationDetail({ item, busy, onMarkRead }: Props) {
     );
   }
   const kind = kindOf(item.reference_type);
-  const link = linkOf(item);
+  const link = linkOf(item, isTeacher);
   const unread = !item.read_at;
 
   return (
