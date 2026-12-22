@@ -57,7 +57,7 @@ export function SchoolFormModal({ school: s, onClose, onSaved }: { school?: Scho
           <TextInput id="name" value={form.name} onValue={(name) => set({ name })} error={fields.name} required disabled={saving} autoComplete="off" />
         </Field>
         <Field id="code" label="School Code" required error={fields.code} hint={codeFixed ? 'Fixed, because student usernames are built from it.' : 'Student usernames start with it. It cannot change once the school has students.'}>
-          <TextInput id="code" value={form.code} onValue={(code) => set({ code })} error={fields.code} hint required disabled={saving || codeFixed} maxLength={10} autoComplete="off" placeholder="e.g. AKC0482" />
+          <TextInput id="code" value={form.code} onValue={(code) => set({ code })} error={fields.code} hint required disabled={saving || codeFixed} maxLength={10} autoComplete="off" placeholder="e.g. SCH001" />
         </Field>
         <Select id="school_type" label="Divisions *" options={SCHOOL_TYPES} error={fields.school_type} disabled={saving} value={form.school_type} onChange={(e) => set({ school_type: e.target.value as SchoolType })} />
         {s && s.school_type !== 'JHS_SHS' && form.school_type === 'JHS_SHS' && <p className="rounded-lg bg-orange-pale p-3 text-xs sm:col-span-2">Its admins keep managing only {s.school_type}. After saving, give one admin both divisions.</p>}
