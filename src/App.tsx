@@ -1,11 +1,14 @@
-import {SessionProvider} from "./context/SessionContext"
+import {AuthProvider} from "./context/AuthProvider"
 import {AppRoutes} from "./routes";
+import {ErrorBoundary} from "./components/ErrorBoundary";
 
 const App = () => {
   return (
-    <SessionProvider>
-      <AppRoutes />
-    </SessionProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </ErrorBoundary>
   );
 };
 

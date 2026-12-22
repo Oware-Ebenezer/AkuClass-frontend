@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { MyClass } from '../../../types/teaching';
 import { PageContainer } from '../../../components/layout/PageContainer';
+import { ExportButton } from '../../../components/ExportButton';
 import { Button } from '../../../components/ui/Button';
 import { Card } from '../../../components/ui/Card';
 import { EmptyState } from '../../../components/ui/EmptyState';
@@ -7,7 +9,7 @@ import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
 import { TableSkeleton } from '../../../components/ui/Skeleton';
 import { Pagination } from '../../../components/ui/Pagination';
-import { DEFAULT_ACADEMIC_YEAR_ID } from '../../../constants/academicYears';
+import { useSession } from '../../../context/session';
 import { useAsync } from '../../../hooks/useAsync';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { getAssignmentCounts, listAssignments } from '../../../services/assignmentService';
@@ -20,9 +22,12 @@ import { AssignmentsTable } from './AssignmentsTable';
 import { CreateAssignmentModal } from './CreateAssignmentModal';
 
 const PAGE_SIZE = 10;
+/** The different subjects a teacher teaches: the school's subject list is for admins (contract §7.6). */
+const subjectsIn = (classes: MyClass[]) => [...new Map(classes.flatMap((c) => c.subjects.map((s) => [s.subject.id, s.subject]))).values()];
 const initialFilters: AssignmentFilterState = { search: '', class_id: '', subject_id: '', status: '', due: '' };
 
 export default function AssignmentsPage() {
+  const { divisions, year, isTeacher, myClasses } = useSession();
   const [filters, setFilters] = useState(initialFilters);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
@@ -35,8 +40,9 @@ export default function AssignmentsPage() {
 
   const list = useAsync(useCallback(() => listAssignments(params), [params]));
   const counts = useAsync(getAssignmentCounts);
-  const classes = useAsync(useCallback(() => listClasses({ page: 1, page_size: 100, academic_year_id: DEFAULT_ACADEMIC_YEAR_ID, status: 'ACTIVE' }), []));
-  const subjects = useAsync(listSubjects);
+  const classes = useAsync(useCallback(() => listClasses({ page: 1, page_size: 100, academic_year_id: year?.id, status: 'ACTIVE' }), [year?.id]));
+  const subjects = useAsync(useCallback((): Promise<{ id: string; name: string }[]> => (isTeacher ? Promise.resolve(subjectsIn(myClasses)) : listSubjects()), [isTeacher, myClasses]));
+  const canCreate = !isTeacher || myClasses.some((c) => c.subjects.length > 0);
 
   const hasFilters = Boolean(filters.search || filters.class_id || filters.subject_id || filters.status || filters.due);
   const clear = () => { setFilters(initialFilters); setPage(1); };
@@ -50,10 +56,10 @@ export default function AssignmentsPage() {
   return (
     <PageContainer
       title="Assignments"
-      description="Create, schedule, monitor submissions, and grade assignments across JHS and SHS classes."
+      description={isTeacher ? 'Set work for the subjects you teach, follow submissions and mark them.' : `Create, schedule, monitor submissions, and grade assignments across ${divisions.join(' and ')} classes.`}
       actions={<>
-        <Button variant="surface"><Icon name="file_download" size={18} className="text-charcoal-muted" />Export Task Log</Button>
-        <Button variant="primary" onClick={() => setCreating(true)}><Icon name="add" />Create Assignment</Button>
+        {!isTeacher && <ExportButton label="Export Task Log" path="/assignments" filters={params} fileName="assignments" />}
+        {canCreate && <Button variant="primary" onClick={() => setCreating(true)}><Icon name="add" />Create Assignment</Button>}
       </>}
     >
       {counts.data && <AssignmentSummaryBand counts={counts.data} />}
@@ -64,16 +70,16 @@ export default function AssignmentsPage() {
         {loading && !data && <TableSkeleton label="Loading assignments…" avatar={false} />}
         {error && <ErrorState title="Unable to load assignments" message={`${error.message} Please try again.`} onRetry={reload} />}
         {rows && rows.length === 0 && (
-          <EmptyState title="No assignments found" message="Try changing your search or filters." action={hasFilters ? <Button variant="primary" onClick={clear}>Clear Filters</Button> : undefined} />
+          <EmptyState title={hasFilters || !isTeacher ? 'No assignments found' : 'No assignments yet'} message={hasFilters || !isTeacher ? 'Try changing your search or filters.' : 'Work you set for your classes appears here.'} action={hasFilters ? <Button variant="primary" onClick={clear}>Clear Filters</Button> : undefined} />
         )}
         {rows && rows.length > 0 && data && (
           <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
-            <AssignmentsTable rows={rows} />
+            <AssignmentsTable rows={rows} onChanged={() => { reload(); counts.reload(); }} />
             <div className="border-t border-warm-200"><Pagination pagination={data.pagination} onPageChange={setPage} itemLabel="assignments" /></div>
           </div>
         )}
       </Card>
-      <CreateAssignmentModal open={creating} classes={classList} onClose={() => setCreating(false)} onSaved={saved} />
+      {creating && <CreateAssignmentModal classes={classList} myClasses={isTeacher ? myClasses : undefined} onClose={() => setCreating(false)} onSaved={saved} />}
     </PageContainer>
   );
 }

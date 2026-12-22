@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Badge, type BadgeTone } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
+import { useSession } from '../../../context/session';
+import { ReadOnlyNote } from '../../../components/ui/ReadOnlyNote';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
 import { Input } from '../../../components/ui/Input';
@@ -69,6 +71,7 @@ function PeriodForm({ editing, onClose, onSaved }: { editing: Editing; onClose: 
 }
 
 export function BellScheduleSection() {
+  const { managesSchool, isTeacher } = useSession();
   const { data, error, loading, reload } = useAsync(listPeriods);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -94,8 +97,9 @@ export function BellScheduleSection() {
     <SettingsSection
       id="bell-schedule" icon="schedule" title="Bell schedule"
       description="The periods of the school day. Every class timetable uses these rows."
-      aside={<Button variant="surface" onClick={() => { setNote(null); setEditing({ period: null }); }}><Icon name="add" size={18} />Add period</Button>}
+      aside={managesSchool && <Button variant="surface" onClick={() => { setNote(null); setEditing({ period: null }); }}><Icon name="add" size={18} />Add period</Button>}
     >
+      {!managesSchool && <ReadOnlyNote>{isTeacher ? 'Only a school admin can change the school day.' : 'JHS and SHS share the school day, so only an admin who manages both divisions can change it.'}</ReadOnlyNote>}
       {loading && !data && <TableSkeleton label="Loading periods…" rows={6} avatar={false} />}
       {error && <ErrorState title="Unable to load the bell schedule" message={`${error.message} Please try again.`} onRetry={reload} />}
       {data && (
@@ -108,7 +112,7 @@ export function BellScheduleSection() {
               <thead className="bg-warm-100 text-left text-[11px] tracking-wider text-charcoal-lighter uppercase">
                 <tr>
                   <th className="px-4 py-2 font-bold">Time</th><th className="px-4 py-2 font-bold">Name</th><th className="px-4 py-2 font-bold">Type</th>
-                  <th className="px-4 py-2 font-bold">Length</th><th className="px-4 py-2 text-right font-bold">Actions</th>
+                  <th className="px-4 py-2 font-bold">Length</th>{managesSchool && <th className="px-4 py-2 text-right font-bold">Actions</th>}
                 </tr>
               </thead>
               <tbody>
@@ -118,12 +122,12 @@ export function BellScheduleSection() {
                     <td className="px-4 py-2 font-semibold">{p.label}</td>
                     <td className="px-4 py-2"><Badge tone={KIND[p.kind].tone}>{KIND[p.kind].label}</Badge></td>
                     <td className="px-4 py-2 text-charcoal-muted">{minutes(p)} min</td>
-                    <td className="px-4 py-2">
+                    {managesSchool && <td className="px-4 py-2">
                       <div className="flex justify-end gap-1">
                         <Button variant="icon" className="shadow-none" aria-label={`Edit ${p.label}`} onClick={() => { setNote(null); setEditing({ period: p }); }}><Icon name="edit" size={18} /></Button>
                         <Button variant="icon" className="shadow-none" aria-label={`Delete ${p.label}`} disabled={busy === p.id} onClick={() => remove(p)}><Icon name="delete" size={18} /></Button>
                       </div>
-                    </td>
+                    </td>}
                   </tr>
                 ))}
               </tbody>

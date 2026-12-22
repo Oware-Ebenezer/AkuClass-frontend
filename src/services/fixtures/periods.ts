@@ -1,5 +1,6 @@
 import type { Period, PeriodPayload } from '../../types/timetable';
 import { ApiError } from '../apiClient';
+import { needWholeSchool } from './scope';
 
 // Dev-only data: the school's bell schedule (contract §9.24). The timetable fixture reads the same
 // list, so edits here show on the Timetable screen. Validation mirrors what the backend should do.
@@ -44,6 +45,7 @@ export async function listPeriods(): Promise<Period[]> {
 
 export async function addPeriod(p: PeriodPayload): Promise<Period> {
   await delay();
+  needWholeSchool();
   check(p, null);
   const period: Period = { ...p, label: p.label.trim(), id: `period-${next++}` };
   periods.push(period);
@@ -53,6 +55,7 @@ export async function addPeriod(p: PeriodPayload): Promise<Period> {
 
 export async function updatePeriod(id: string, p: PeriodPayload): Promise<Period> {
   await delay();
+  needWholeSchool();
   const current = periods.find((x) => x.id === id);
   if (!current) throw new ApiError('not_found', 404, 'RESOURCE_NOT_FOUND', 'Period was not found.');
   check(p, id);
@@ -66,6 +69,7 @@ export async function updatePeriod(id: string, p: PeriodPayload): Promise<Period
 
 export async function removePeriod(id: string): Promise<void> {
   await delay();
+  needWholeSchool();
   if (!periods.some((x) => x.id === id)) throw new ApiError('not_found', 404, 'RESOURCE_NOT_FOUND', 'Period was not found.');
   if (await (await import('./timetable')).periodInUse(id)) {
     throw new ApiError('conflict', 409, 'CONFLICT', 'Lessons are timetabled in this period. Remove them from the timetable first.');

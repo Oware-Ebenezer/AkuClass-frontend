@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '../../../components/ui/Badge';
 import { Icon } from '../../../components/ui/Icon';
 import { kindOf, linkOf } from '../../../constants/notification';
+import { useSession } from '../../../context/session';
 import type { Notification } from '../../../types/notification';
 import { formatTime, timeAgo } from '../../../utils/format';
 
@@ -9,7 +10,8 @@ interface Props { item: Notification; selected: boolean; busy: boolean; onSelect
 
 export function NotificationItem({ item, selected, busy, onSelect, onMarkRead }: Props) {
   const kind = kindOf(item.reference_type);
-  const link = linkOf(item);
+  const { isTeacher } = useSession();
+  const link = linkOf(item, isTeacher);
   const unread = !item.read_at;
 
   return (

@@ -1,10 +1,14 @@
 export type UserRole = 'SUPER_ADMIN' | 'SCHOOL_ADMIN' | 'TEACHER' | 'STUDENT';
+// Contract §8.1. A class or student belongs to exactly one division.
+export type Division = 'JHS' | 'SHS';
 export type AccountStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED';
+/** Sign-in details. The temporary password is returned once and never again (contract §6.9). */
+export interface SignInAccount { username: string; temporary_password: string; }
 export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED';
 
 export interface User {
   id: string;
-  fullName: string;
+  displayName: string;
   role: UserRole;
   avatarUrl?: string;
 }

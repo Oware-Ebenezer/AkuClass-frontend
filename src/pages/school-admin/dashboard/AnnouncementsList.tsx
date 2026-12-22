@@ -44,7 +44,6 @@ export function AnnouncementsList({ items }: { items: Announcement[] }) {
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-1 self-end sm:self-center">
-                <Button variant="icon" aria-label="Download attachment"><Icon name="download" size={18} /></Button>
                 <Button variant="icon" aria-label={`View ${a.title}`} onClick={() => navigate(`/app/announcements?announcement=${encodeURIComponent(a.id)}`)}><Icon name="visibility" size={18} /></Button>
               </div>
             </li>

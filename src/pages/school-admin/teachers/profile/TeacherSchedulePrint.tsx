@@ -6,11 +6,11 @@ import type { TeacherSchedule } from './teacherSchedule';
 export function TeacherSchedulePrint({ teacher: t, schedule }: { teacher: TeacherDetail; schedule: TeacherSchedule }) {
   const classTeacherOf = t.classes.filter((c) => c.is_class_teacher).map((c) => c.name).join(', ');
   return (
-    <PrintDocument landscape title={`Teaching Schedule · ${t.full_name}`} subtitle={`${t.employee_number} · ${schedule.lessons.length} lessons a week`}>
+    <PrintDocument landscape title={`Teaching Schedule · ${t.display_name}`} subtitle={`${t.staff_number} · ${schedule.lessons.length} lessons a week`}>
       <PrintSection>
         <PrintFacts items={[
-          ['Teacher', t.full_name],
-          ['Staff ID', t.employee_number],
+          ['Teacher', t.display_name],
+          ['Staff Number', t.staff_number],
           ['Class teacher of', classTeacherOf || 'None'],
           ['Subjects', t.subjects.join(', ') || 'None'],
         ]} />
@@ -22,7 +22,7 @@ export function TeacherSchedulePrint({ teacher: t, schedule }: { teacher: Teache
           <TimetableGridPrint
             periods={schedule.periods}
             cell={(day, period) => schedule.lessons
-              .filter((l) => l.day === day && l.period_id === period.id)
+              .filter((l) => l.day_of_week === day && l.period_id === period.id)
               .map((l) => (
                 <div key={l.id}>
                   <div className="font-semibold">{l.subject.name}</div>

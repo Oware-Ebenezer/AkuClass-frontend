@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../components/ui/Button';
+import { useSession } from '../../../context/session';
+import { ReadOnlyNote } from '../../../components/ui/ReadOnlyNote';
 import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
 import { Input } from '../../../components/ui/Input';
@@ -15,14 +17,15 @@ interface Band { key: number; min_total: string; grade: string; label: string; }
 interface Draft { class_score_max: string; exam_score_max: string; class_score_weight: string; exam_score_weight: string; bands: Band[]; }
 
 let bandKey = 0;
-const toDraft = (g: GradingSettings): Draft => ({
+// A new school has none, and no scale is suggested (contract §9.27).
+const toDraft = (g: GradingSettings | null): Draft => !g ? { class_score_max: '', exam_score_max: '', class_score_weight: '', exam_score_weight: '', bands: [{ key: ++bandKey, min_total: '0', grade: '', label: '' }] } : ({
   class_score_max: String(g.class_score_max), exam_score_max: String(g.exam_score_max),
   class_score_weight: String(g.class_score_weight), exam_score_weight: String(g.exam_score_weight),
   bands: g.grade_bands.map((b) => ({ key: ++bandKey, min_total: String(b.min_total), grade: b.grade, label: b.label })),
 });
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
 
-function GradingForm({ initial, onSaved }: { initial: GradingSettings; onSaved: (g: GradingSettings) => void }) {
+function GradingForm({ initial, onSaved }: { initial: GradingSettings | null; onSaved: (g: GradingSettings) => void }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(initial));
   const [saving, setSaving] = useState(false);
   const [ok, setOk] = useState<string | null>(null);
@@ -54,6 +57,7 @@ function GradingForm({ initial, onSaved }: { initial: GradingSettings; onSaved: 
 
   return (
     <form className="flex flex-col gap-5" onSubmit={submit}>
+      {!initial && <p className="rounded-lg bg-orange-pale p-3 text-sm">Your school has no grading settings yet. Results can be entered once you save them.</p>}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <fieldset className="flex flex-col gap-3 rounded-xl bg-warm-100 p-4">
           <legend className="sr-only">Class score</legend>
@@ -116,7 +120,31 @@ function GradingForm({ initial, onSaved }: { initial: GradingSettings; onSaved: 
   );
 }
 
+// For a teacher, and an admin of one division of a combined school: they share these settings but may not change them (contract §7.5, §7.6).
+function GradingView({ g }: { g: GradingSettings }) {
+  const { isTeacher } = useSession();
+  return (
+    <>
+      <ReadOnlyNote>{isTeacher ? 'Only a school admin can change these settings.' : 'JHS and SHS share these settings, so only an admin who manages both divisions can change them.'}</ReadOnlyNote>
+      <p className="text-sm">
+        The class score is marked out of <b>{g.class_score_max}</b> and counts for <b>{g.class_score_weight}%</b>. The exam is marked out of <b>{g.exam_score_max}</b> and counts for <b>{g.exam_score_weight}%</b>.
+      </p>
+      <div className="overflow-x-auto rounded-xl border border-warm-200">
+        <table className="w-full text-sm">
+          <thead className="bg-warm-100 text-left text-[11px] tracking-wider text-charcoal-lighter uppercase">
+            <tr><th className="px-4 py-2 font-bold">From total</th><th className="px-4 py-2 font-bold">Grade</th><th className="px-4 py-2 font-bold">Description</th></tr>
+          </thead>
+          <tbody>
+            {g.grade_bands.map((b) => <tr key={b.min_total} className="border-t border-warm-200"><td className="px-4 py-2">{b.min_total}</td><td className="px-4 py-2 font-semibold">{b.grade}</td><td className="px-4 py-2">{b.label}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
 export function GradingSection() {
+  const { managesSchool, isTeacher } = useSession();
   const { data, error, loading, reload } = useAsync(getGradingSettings);
   const [saved, setSaved] = useState<GradingSettings | null>(null);
   const current = saved ?? data;
@@ -124,7 +152,8 @@ export function GradingSection() {
     <SettingsSection id="grading" icon="calculate" title="Grading" description="How class and exam scores combine into a total, and the grade each total earns. Applies to the whole school.">
       {loading && !data && <TextSkeleton label="Loading grading settings…" lines={5} />}
       {error && <ErrorState title="Unable to load grading settings" message={`${error.message} Please try again.`} onRetry={reload} />}
-      {current && <GradingForm initial={current} onSaved={setSaved} />}
+      {!loading && !error && managesSchool && <GradingForm initial={current} onSaved={setSaved} />}
+      {!loading && !error && !managesSchool && (current ? <GradingView g={current} /> : <ReadOnlyNote>Your school has no grading settings yet. {isTeacher ? 'A school admin' : 'An admin who manages both divisions'} has to save them before results can be entered.</ReadOnlyNote>)}
     </SettingsSection>
   );
 }

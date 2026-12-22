@@ -22,7 +22,7 @@ function Metric({ label, icon, value, bar, footer }: MetricProps) {
 
 export function AssignmentMetrics({ a }: { a: AssignmentDetail }) {
   const s = a.summary;
-  const deadlineNote = a.status === 'DRAFT' ? 'Not published' : a.status === 'CLOSED' ? 'Closed' : `${relativeDay(a.due_at)} · ${formatTimeOfDay(a.due_at)}`;
+  const deadlineNote = a.status === 'DRAFT' ? 'Not published' : a.status === 'CLOSED' ? 'Closed' : `${relativeDay(a.deadline)} · ${formatTimeOfDay(a.deadline)}`;
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <Metric label="Learners" icon="groups" value={s.expected} footer={`${a.class.name} class roll`} />
@@ -31,7 +31,7 @@ export function AssignmentMetrics({ a }: { a: AssignmentDetail }) {
       <Metric label="Grading Progress" icon="rate_review" value={<>{s.graded} / {s.received} <span className="text-sm text-orange-dark">graded</span></>}
         bar={{ pct: percent(s.graded, s.received), className: 'bg-orange' }}
         footer={<>{s.awaiting_review} awaiting review{s.average_score !== null && <> · Average {s.average_score} / {a.max_score}</>}</>} />
-      <Metric label="Deadline" icon="timer" value={<span className="text-base">{formatDate(a.due_at, { day: 'numeric', month: 'short', year: 'numeric' })} • {formatTimeOfDay(a.due_at)}</span>}
+      <Metric label="Deadline" icon="timer" value={<span className="text-base">{formatDate(a.deadline, { day: 'numeric', month: 'short', year: 'numeric' })} • {formatTimeOfDay(a.deadline)}</span>}
         footer={<>{deadlineNote}{a.published_at && <> · Published {formatDate(a.published_at)}</>}</>} />
     </div>
   );

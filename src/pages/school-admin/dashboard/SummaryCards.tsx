@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useSession } from '../../../context/session';
 import { Card } from '../../../components/ui/Card';
 import { Icon } from '../../../components/ui/Icon';
 import type { DashboardSummary } from '../../../types';
@@ -23,6 +24,7 @@ function StatCard({ label, icon, value, footer, accent }: StatCardProps) {
 }
 
 export function SummaryCards({ data }: { data: DashboardSummary }) {
+  const { divisions } = useSession();
   const a = data.attendanceToday;
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -34,7 +36,7 @@ export function SummaryCards({ data }: { data: DashboardSummary }) {
         value={<span className="text-teal">{percent(a.present, a.enrolled)}%</span>}
         footer={<><span className="font-semibold text-charcoal">{a.present} of {a.enrolled}</span> learners present</>} />
       <StatCard label="Active Classes" icon="meeting_room" value={data.classes.total}
-        footer={<><span className="font-semibold text-teal">{data.classes.jhs} JHS</span>•<span className="font-semibold text-teal">{data.classes.shs} SHS</span> classes</>} />
+        footer={divisions.length === 1 ? <><span className="font-semibold text-teal">{divisions[0]}</span> classes</> : <><span className="font-semibold text-teal">{data.classes.jhs} JHS</span>•<span className="font-semibold text-teal">{data.classes.shs} SHS</span> classes</>} />
     </div>
   );
 }

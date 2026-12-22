@@ -16,7 +16,7 @@ export async function listNotifications(params: NotificationListParams): Promise
 
 export async function getUnreadCount(): Promise<number> {
   if (USE_FIXTURES) return (await fx()).unreadCount();
-  return (await apiGet<UnreadCount>('/me/notifications/unread-count')).count;
+  return (await apiGet<UnreadCount>('/me/notifications/unread-count', { background: true })).count;
 }
 
 export async function markNotificationRead(id: string): Promise<void> {

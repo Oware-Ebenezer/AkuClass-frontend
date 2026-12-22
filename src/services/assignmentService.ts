@@ -1,6 +1,6 @@
 import type { PaginatedResponse } from '../types/api';
 import type {
-  AssignmentDetail, AssignmentListItem, AssignmentListParams, CreateAssignmentPayload, GradePayload, SubmissionListParams, SubmissionRow,
+  AssignmentDetail, AssignmentListItem, AssignmentListParams, AssignmentPatch, CreateAssignmentPayload, GradePayload, SubmissionListParams, SubmissionRow,
 } from '../types/assignment';
 import { toQuery } from '../utils/query';
 import { USE_FIXTURES, apiGet, apiGetPage, apiPatch, apiPost } from './apiClient';
@@ -22,7 +22,7 @@ export async function listSubmissions(assignmentId: string, params: SubmissionLi
   return apiGetPage<SubmissionRow>(`/assignments/${encodeURIComponent(assignmentId)}/submissions${toQuery(params)}`);
 }
 
-// Grading uses PATCH /submissions/{id}: confirm with the backend that it accepts a teacher's grade.
+// docs/api-contract.md §10.6.
 export async function gradeSubmission(submissionId: string, payload: GradePayload): Promise<SubmissionRow> {
   if (USE_FIXTURES) return (await fx()).gradeSubmission(submissionId, payload);
   return apiPatch<SubmissionRow>(`/submissions/${encodeURIComponent(submissionId)}`, payload);
@@ -52,4 +52,9 @@ export async function getAssignmentCounts(): Promise<AssignmentCounts> {
     count({}), count({ status: 'PUBLISHED' }), count({ status: 'DRAFT' }), count({ status: 'CLOSED' }), count({ status: 'PUBLISHED', due: 'THIS_WEEK' }),
   ]);
   return { total, published, draft, closed, dueThisWeek };
+}
+
+export async function updateAssignment(id: string, patch: AssignmentPatch): Promise<void> {
+  if (USE_FIXTURES) return (await fx()).patchAssignment(id, patch);
+  await apiPatch<unknown>(`/assignments/${encodeURIComponent(id)}`, patch);
 }

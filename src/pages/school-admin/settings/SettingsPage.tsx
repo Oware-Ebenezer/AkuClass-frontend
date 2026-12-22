@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { PageContainer } from '../../../components/layout/PageContainer';
 import { Card } from '../../../components/ui/Card';
 import { Icon } from '../../../components/ui/Icon';
-import { useSession } from '../../../context/SessionContext';
+import { useSession } from '../../../context/session';
 import { PasswordSection, ProfileSection } from './AccountSections';
 import { AppearanceSection } from './AppearanceSection';
 import { BellScheduleSection } from './BellScheduleSection';
@@ -23,7 +23,7 @@ const MENU = [
 
 export default function SettingsPage() {
   const { hash } = useLocation();
-  const { schoolName, academicYear, termName } = useSession();
+  const { schoolName, period } = useSession();
 
   // Other screens link to a section, e.g. /app/settings#bell-schedule. Sections that load data
   // render after a short delay, so wait a frame before scrolling.
@@ -54,7 +54,7 @@ export default function SettingsPage() {
           </Card>
           <Card className="flex flex-col gap-1 bg-warm-50 p-4 text-xs">
             <span className="font-semibold text-charcoal">{schoolName}</span>
-            <span className="text-charcoal-muted">{academicYear} · {termName}</span>
+            <span className="text-charcoal-muted">{period}</span>
           </Card>
         </div>
         <div className="flex flex-col gap-6 lg:col-span-9">

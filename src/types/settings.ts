@@ -8,6 +8,3 @@ export interface GradingSettings {
   exam_score_weight: number;
   grade_bands: GradeBand[]; // ordered from the highest min_total down
 }
-
-// Contract §6.6 (v1.2). The new password needs at least 8 characters.
-export interface ChangePasswordPayload { current_password: string; new_password: string; }

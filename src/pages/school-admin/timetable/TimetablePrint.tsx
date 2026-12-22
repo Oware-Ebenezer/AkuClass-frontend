@@ -9,12 +9,12 @@ export function TimetablePrint({ timetable: t }: { timetable: ClassTimetable }) 
       <TimetableGridPrint
         periods={t.periods}
         cell={(day, period) => {
-          const e = t.entries.find((x) => x.day === day && x.period_id === period.id);
+          const e = t.entries.find((x) => x.day_of_week === day && x.period_id === period.id);
           if (!e) return null;
           return (
             <>
               <div className="font-semibold">{e.subject.name}</div>
-              <div>{e.teacher?.full_name ?? 'No teacher'}</div>
+              <div>{e.teacher?.display_name ?? 'No teacher'}</div>
               {e.room && <div>{e.room}</div>}
             </>
           );

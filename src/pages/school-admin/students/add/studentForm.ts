@@ -1,6 +1,7 @@
 import type { AcademicYear } from '../../../../types/academicYear';
 import type { FieldError } from '../../../../types/api';
-import type { Gender, SchoolSection, StudentCreatePayload } from '../../../../types/student';
+import type { Division } from '../../../../types';
+import type { Gender, StudentCreatePayload, StudentDetail } from '../../../../types/student';
 
 // Form values as typed. Field names follow the request body (docs/api-contract.md §10.2.1) where there is one.
 export interface StudentFormValues {
@@ -20,7 +21,7 @@ export interface StudentFormValues {
   guardian_email: string;
   guardian_address: string;
   guardian_same_address: boolean;
-  division: SchoolSection; // filters the class list only; not sent
+  division: Division; // filters the class list only; not sent. The form starts with the admin's first division
   class_id: string;
   academic_year_id: string; // '' until chosen: the active year is used
 }
@@ -46,11 +47,14 @@ export function ghanaPhone(local: string): string | null {
   return /^\d{9}$/.test(digits) ? `+233${digits}` : null;
 }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The part of a Ghana number typed after +233. */
+export const localPhone = (phone: string | null) => (phone ?? '').replace(/^(\+233|0)\s*/, '');
+
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const today = () => new Date().toISOString().slice(0, 10);
 
 // For usability only; the backend repeats every check (§13).
-export function validateStudentForm(v: StudentFormValues, year: AcademicYear | undefined): StudentFormErrors {
+export function validateStudentDetails(v: StudentFormValues): StudentFormErrors {
   const e: StudentFormErrors = {};
   const need = (k: keyof StudentFormValues, message: string) => { if (!String(v[k]).trim()) e[k] = message; };
   need('first_name', 'Enter the first name.');
@@ -66,7 +70,12 @@ export function validateStudentForm(v: StudentFormValues, year: AcademicYear | u
   if (!v.guardian_phone.trim()) e.guardian_phone = "Enter the guardian's phone number.";
   else if (!ghanaPhone(v.guardian_phone)) e.guardian_phone = 'Enter a 9-digit number after +233.';
   if (v.guardian_email.trim() && !EMAIL.test(v.guardian_email.trim())) e.guardian_email = 'Enter a valid email address, or leave it blank.';
-  need('class_id', 'Choose a class.');
+  return e;
+}
+
+export function validateStudentForm(v: StudentFormValues, year: AcademicYear | undefined): StudentFormErrors {
+  const e = validateStudentDetails(v);
+  if (!v.class_id) e.class_id = 'Choose a class.';
   if (!year) e.academic_year_id = 'Choose an academic year.';
   else if (v.admission_date && (v.admission_date < year.start_date || v.admission_date > year.end_date))
     e.admission_date = `The admission date must fall within ${year.name}.`;
@@ -75,19 +84,35 @@ export function validateStudentForm(v: StudentFormValues, year: AcademicYear | u
 
 const opt = (s: string) => s.trim() || null;
 
-export function toPayload(v: StudentFormValues, academicYearId: string, photoFileId: string | null): StudentCreatePayload {
+export function toDetails(v: StudentFormValues): Omit<StudentCreatePayload, 'photo_file_id' | 'enrollment'> {
   return {
     first_name: v.first_name.trim(), other_names: opt(v.other_names), last_name: v.last_name.trim(),
     date_of_birth: v.date_of_birth, gender: v.gender as Gender,
     admission_number: v.admission_number.trim(), admission_date: v.admission_date,
     email: opt(v.email)?.toLowerCase() ?? null, phone: v.phone.trim() ? ghanaPhone(v.phone) : null, address: opt(v.address),
-    photo_file_id: photoFileId,
     guardian_name: v.guardian_name.trim(), guardian_relationship: opt(v.guardian_relationship),
     guardian_phone: ghanaPhone(v.guardian_phone)!, guardian_email: opt(v.guardian_email)?.toLowerCase() ?? null,
     guardian_address: v.guardian_same_address ? opt(v.address) : opt(v.guardian_address),
-    enrollment: { class_id: v.class_id, academic_year_id: academicYearId },
   };
 }
+
+export const toPayload = (v: StudentFormValues, academicYearId: string, photoFileId: string | null): StudentCreatePayload =>
+  ({ ...toDetails(v), photo_file_id: photoFileId, enrollment: { class_id: v.class_id, academic_year_id: academicYearId } });
+
+/** The form filled in from a saved student. The class is not edited here. */
+export const fromStudent = (s: StudentDetail): StudentFormValues => ({
+  ...emptyStudentForm, first_name: s.first_name, other_names: s.other_names ?? '', last_name: s.last_name, date_of_birth: s.date_of_birth, gender: s.gender,
+  admission_number: s.admission_number, admission_date: s.admission_date, email: s.email ?? '', phone: localPhone(s.phone), address: s.address ?? '',
+  guardian_name: s.guardian_name, guardian_relationship: s.guardian_relationship ?? '', guardian_phone: localPhone(s.guardian_phone),
+  guardian_email: s.guardian_email ?? '', guardian_address: s.guardian_address ?? '', division: s.division, class_id: s.class_id ?? '',
+});
+
+export const without = (e: StudentFormErrors, key: keyof StudentFormErrors) => { const next = { ...e }; delete next[key]; return next; };
+
+export const focusFirstError = (e: StudentFormErrors) => {
+  const first = FIELD_ORDER.find((k) => e[k]);
+  if (first) requestAnimationFrame(() => document.getElementById(first === 'gender' ? 'gender-FEMALE' : first)?.focus());
+};
 
 // Maps the backend's `details` (§4.5) onto the form's fields; anything unmatched is returned as a general message.
 export function fromServerDetails(details: FieldError[]): { errors: StudentFormErrors; general: string[] } {

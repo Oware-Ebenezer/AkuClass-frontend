@@ -1,3 +1,4 @@
+import { useSession } from '../../../context/session';
 import { Link } from 'react-router-dom';
 import { Card } from '../../../components/ui/Card';
 import { Icon } from '../../../components/ui/Icon';
@@ -5,6 +6,7 @@ import type { AttendanceToday } from '../../../types';
 import { formatDate, percent } from '../../../utils/format';
 
 export function AttendanceOverview({ data }: { data: AttendanceToday }) {
+  const { divisions } = useSession();
   const segments = [
     { key: 'Present', value: data.present, bar: 'bg-teal', card: 'bg-teal-pale', text: 'text-teal-dark', dot: 'bg-teal' },
     { key: 'Absent', value: data.absent, bar: 'bg-danger', card: 'bg-danger-pale', text: 'text-danger', dot: 'bg-danger' },
@@ -47,13 +49,13 @@ export function AttendanceOverview({ data }: { data: AttendanceToday }) {
               <span className={`size-2 rounded-full ${s.dot}`} />
             </div>
             <div className={`mt-2 text-xl font-bold ${s.text}`}>{s.value}</div>
-            <div className="text-[11px] text-charcoal-lighter">{percent(s.value, data.enrolled)}% of school</div>
+            <div className="text-[11px] text-charcoal-lighter">{percent(s.value, data.enrolled)}% of {divisions.length > 1 ? 'school' : divisions[0]}</div>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-col justify-between gap-4 rounded-lg bg-warm-100 p-4 sm:flex-row sm:items-center">
-        <span className="flex items-center gap-2 text-xs font-semibold"><Icon name="analytics" className="text-teal" />Today's Attendance by Section</span>
+      {divisions.length > 1 && <div className="flex flex-col justify-between gap-4 rounded-lg bg-warm-100 p-4 sm:flex-row sm:items-center">
+        <span className="flex items-center gap-2 text-xs font-semibold"><Icon name="analytics" className="text-teal" />Today's Attendance by Division</span>
         <div className="flex flex-1 flex-wrap items-center justify-around gap-4 text-xs">
           {([['Junior High School (JHS)', data.jhs, 'bg-teal'], ['Senior High School (SHS)', data.shs, 'bg-orange-dark']] as const).map(([label, d, dot]) => (
             <div key={label} className="flex items-center gap-2">
@@ -64,7 +66,7 @@ export function AttendanceOverview({ data }: { data: AttendanceToday }) {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
     </Card>
   );
 }

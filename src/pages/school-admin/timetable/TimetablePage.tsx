@@ -9,33 +9,37 @@ import { ErrorState } from '../../../components/ui/ErrorState';
 import { Icon } from '../../../components/ui/Icon';
 import { GridSkeleton } from '../../../components/ui/Skeleton';
 import { Select } from '../../../components/ui/Select';
-import { DEFAULT_ACADEMIC_YEAR_ID } from '../../../constants/academicYears';
+import { useSession } from '../../../context/session';
 import { useAsync } from '../../../hooks/useAsync';
 import { listClasses } from '../../../services/classService';
 import { getClassTimetable } from '../../../services/timetableService';
-import type { SchoolSection } from '../../../types/student';
+import type { Division } from '../../../types';
 import type { ClassTimetable } from '../../../types/timetable';
 import { TimetableEntryModal, type EditorState } from './TimetableEntryModal';
 import { TimetableMatrix } from './TimetableMatrix';
 import { PrintButton } from '../../../components/print/Print';
 import { TimetablePrint } from './TimetablePrint';
 
+const useClassTimetable = (classId: string) =>
+  useAsync(useCallback((): Promise<ClassTimetable | null> => (classId ? getClassTimetable(classId) : Promise.resolve(null)), [classId]));
+
 export default function TimetablePage() {
-  const [section, setSection] = useState<SchoolSection>('JHS');
+  const { divisions, year } = useSession();
+  const [division, setDivision] = useState<Division>(divisions[0]);
   const [classId, setClassId] = useState('');
   const [editor, setEditor] = useState<EditorState | null>(null);
   const navigate = useNavigate();
 
-  const classes = useAsync(useCallback(() => listClasses({ page: 1, page_size: 100, academic_year_id: DEFAULT_ACADEMIC_YEAR_ID, status: 'ACTIVE' }), []));
-  const list = (classes.data?.data ?? []).filter((c) => c.school_section === section);
+  const classes = useAsync(useCallback(() => listClasses({ page: 1, page_size: 100, academic_year_id: year?.id, status: 'ACTIVE' }), [year?.id]));
+  const list = (classes.data?.data ?? []).filter((c) => c.division === division);
   const activeClassId = list.find((c) => c.id === classId)?.id ?? list[0]?.id ?? '';
-  const tt = useAsync(useCallback((): Promise<ClassTimetable | null> => (activeClassId ? getClassTimetable(activeClassId) : Promise.resolve(null)), [activeClassId]));
+  const tt = useClassTimetable(activeClassId);
 
   const { data, error, loading, reload } = tt;
   const timetable = data && !error && data.class.id === activeClassId ? data : null;
   const clashes = timetable?.entries.filter((e) => e.conflict) ?? [];
   const saved = () => { setEditor(null); reload(); };
-  const seg = (s: SchoolSection) => `rounded-md px-3 py-1 text-xs font-semibold transition-colors ${section === s ? 'bg-surface text-teal shadow-sm' : 'text-charcoal-lighter hover:text-charcoal'}`;
+  const seg = (s: Division) => `rounded-md px-3 py-1 text-xs font-semibold transition-colors ${division === s ? 'bg-surface text-teal shadow-sm' : 'text-charcoal-lighter hover:text-charcoal'}`;
 
   return (
     <PageContainer
@@ -43,17 +47,15 @@ export default function TimetablePage() {
       description="Weekly lessons, teacher allocations and break routines for each class."
       actions={<>
         <Button variant="surface" onClick={() => navigate('/app/settings#bell-schedule')}><Icon name="schedule" size={18} className="text-charcoal-muted" />Period Structure</Button>
-        <Button variant="surface"><Icon name="picture_as_pdf" size={18} className="text-charcoal-muted" />Export Master</Button>
         <PrintButton label="Print Timetable" disabled={!timetable} load={() => (timetable ? Promise.resolve(timetable) : Promise.reject(new Error()))} render={(t) => <TimetablePrint timetable={t} />} />
         <Button variant="primary" disabled={!timetable} onClick={() => setEditor({})}><Icon name="add" />Add Timetable Entry</Button>
       </>}
     >
       <Card className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-lg bg-warm-100 p-1" role="group" aria-label="School section">
-            <button type="button" className={seg('JHS')} aria-pressed={section === 'JHS'} onClick={() => { setSection('JHS'); setClassId(''); }}>JHS 1–3</button>
-            <button type="button" className={seg('SHS')} aria-pressed={section === 'SHS'} onClick={() => { setSection('SHS'); setClassId(''); }}>SHS 1–3</button>
-          </div>
+          {divisions.length > 1 && <div className="inline-flex rounded-lg bg-warm-100 p-1" role="group" aria-label="Division">
+            {divisions.map((d) => <button key={d} type="button" className={seg(d)} aria-pressed={division === d} onClick={() => { setDivision(d); setClassId(''); }}>{d} 1–3</button>)}
+          </div>}
           <Select filled aria-label="Class" className="w-64" options={list.map((c) => ({ value: c.id, label: `${c.name} (${c.student_count} students)` }))} value={activeClassId} onChange={(e) => setClassId(e.target.value)} disabled={list.length === 0} />
         </div>
         {timetable && (
@@ -78,7 +80,7 @@ export default function TimetablePage() {
         {(classes.loading || (loading && !timetable)) && !classes.error && <GridSkeleton label="Loading timetable…" />}
         {classes.error && <ErrorState title="Unable to load classes" message={`${classes.error.message} Please try again.`} onRetry={classes.reload} />}
         {error && <ErrorState title="Unable to load this timetable" message={`${error.message} Please try again.`} onRetry={reload} />}
-        {!classes.loading && !classes.error && list.length === 0 && <EmptyState icon="meeting_room" title="No classes found" message={`There are no active ${section} classes.`} />}
+        {!classes.loading && !classes.error && list.length === 0 && <EmptyState icon="meeting_room" title="No classes found" message={`There are no active ${division} classes.`} />}
         {timetable && timetable.entries.length === 0 && <EmptyState icon="calendar_month" title="No lessons scheduled" message="Add lessons once subjects and teachers are assigned to this class." action={<Button variant="primary" onClick={() => setEditor({})}>Add Timetable Entry</Button>} />}
         {timetable && timetable.entries.length > 0 && (
           <div className={loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
@@ -86,7 +88,7 @@ export default function TimetablePage() {
           </div>
         )}
       </Card>
-      <TimetableEntryModal editor={editor} classId={activeClassId} periods={timetable?.periods ?? []} onClose={() => setEditor(null)} onSaved={saved} />
+      {editor && <TimetableEntryModal editor={editor} classId={activeClassId} periods={timetable?.periods ?? []} onClose={() => setEditor(null)} onSaved={saved} />}
     </PageContainer>
   );
 }
