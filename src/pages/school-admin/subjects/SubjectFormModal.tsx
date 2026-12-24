@@ -10,7 +10,7 @@ import { createSubject, updateSubject } from '../../../services/subjectService';
 import type { SubjectCategory, SubjectLevel, SubjectListItem } from '../../../types/subject';
 import { changedFields } from '../../../utils/changes';
 
-const levelOptions = [{ value: 'JHS', label: 'JHS' }, { value: 'SHS', label: 'SHS' }, { value: 'BOTH', label: 'JHS & SHS' }];
+const levelOptions = [{ value: 'JHS', label: 'JHS' }, { value: 'SHS', label: 'SHS' }];
 const categoryOptions = (Object.keys(CATEGORY_LABEL) as SubjectCategory[]).map((v) => ({ value: v, label: CATEGORY_LABEL[v] }));
 
 interface Props { subject?: SubjectListItem; onClose: () => void; onSaved: () => void; }
@@ -28,7 +28,7 @@ export function SubjectFormModal({ subject, onClose, onSaved }: Props) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const next = { name: name.trim(), code: code.trim().toUpperCase(), level, category, description: description.trim() || null };
+    const next = { name: name.trim(), code: code.trim().toUpperCase() || null, level, category: level === 'JHS' ? 'CORE' as const : category, description: description.trim() || null };
     void save(async () => {
       if (subject) await updateSubject(subject.id, changedFields({ name: subject.name, code: subject.code, level: subject.level, category: subject.category, description: subject.description }, next));
       else await createSubject(next);
@@ -42,10 +42,10 @@ export function SubjectFormModal({ subject, onClose, onSaved }: Props) {
       <form id="subject-form" onSubmit={submit} className="space-y-4">
         <Input id="subject-name" error={fields.name} label="Subject name" required placeholder="e.g. Geography" value={name} onChange={(e) => setName(e.target.value)} />
         <div className={divisions.length > 1 ? 'grid grid-cols-2 gap-4' : ''}>
-          <Input id="subject-code" error={fields.code} label="Subject code" required maxLength={12} placeholder="e.g. GEO" value={code} onChange={(e) => setCode(e.target.value)} />
+          <Input id="subject-code" error={fields.code} label="Subject code (optional)" maxLength={12} placeholder="e.g. GEO" value={code} onChange={(e) => setCode(e.target.value)} />
           {divisions.length > 1 && <Select id="subject-level" disabled={levelFixed} label="School level" options={levelOptions} value={level} onChange={(e) => setLevel(e.target.value as SubjectLevel)} />}
         </div>
-        <Select id="subject-category" label="Category" options={categoryOptions} value={category} onChange={(e) => setCategory(e.target.value as SubjectCategory)} />
+        {level === 'SHS' && <Select id="subject-category" label="Category" options={categoryOptions} value={category} onChange={(e) => setCategory(e.target.value as SubjectCategory)} />}
         <div>
           <label htmlFor="subject-description" className="mb-1 block text-xs font-semibold text-charcoal-lighter">Description</label>
           <textarea id="subject-description" rows={2} maxLength={200} placeholder="Optional" value={description} onChange={(e) => setDescription(e.target.value)}

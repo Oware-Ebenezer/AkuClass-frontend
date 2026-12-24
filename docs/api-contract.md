@@ -2,7 +2,7 @@
 ## Frontend–Backend API Contract
 
 **Document type:** Technical Integration Specification
-**Contract version:** 2.0 Draft
+**Contract version:** 2.1 Draft
 **Status:** Shared implementation contract
 **API base path:** `/api/v1`
 
@@ -12,6 +12,7 @@
 
 | Version | Date | Change |
 |---|---|---|
+| 2.1 | 2026-12-24 | Change Proposal 013, approved: a subject belongs to JHS or SHS, not both, and its code is optional: 5 changes. Affects §7.5, §9.9 and §10.5. Summary in §34. |
 | 2.0 | 2026-12-22 | Change Proposals 011 and 012, approved in full: schools run their own academic calendar and correct results of a closed term (18 changes), and carry students and teachers into a new year or term (16 changes). Affects §1, §7.5, §7.6, §8.4, §9.5, §9.6, §9.8, §9.16, §9.18, §9.22, §9.26, §9.27, §9.31, §10.2.2, §10.4, §10.7, §10.8, §10.17, §10.21 and §18. Summary in §32 and §33. |
 | 1.9 | 2026-12-22 | Change Proposal 010, approved in full: what the Super Admin does, schools, school admins and reading the audit log: 17 changes. Affects §3.6, §6.9, §6.10, §7.1, §7.2, §8.3, §9.1, §9.23, §9.27, §10.8, §10.12, §10.18–§10.20 and §18. Summary in §31. |
 | 1.8 | 2026-12-22 | Change Proposal 009, approved in full: what a teacher may do, and the data for the teacher screens: 17 changes. Affects §2.1, §6.5, §7.6, §9.11, §9.18, §9.26, §10.4, §10.6–§10.10, §10.12, §10.16 and §18. Summary in §30. |
@@ -582,7 +583,7 @@ A school admin manages the divisions their school has, limited to their scope (�
 | Classes, enrollments, timetable, attendance, assignments, results | Only for classes in their division, except reading a student's earlier history (see below) |
 | Students | Manages students whose latest enrollment is in their division, and sees their whole history. Keeps read-only access to students who moved on to the other division (see below). |
 | Teachers | Sees teachers who teach in their division, and teachers with no current teaching. Can change a teacher's record or status only if the teacher does not teach in the other division. |
-| Subjects | Sees subjects of their division and of level `BOTH`. Can create and change only subjects of their own division. |
+| Subjects | Only those of their own division |
 | Announcements | Can address only their own division, its classes and its students. Sees all announcements addressed to the school, to staff or to their division. |
 | Grading settings, periods, academic years | Can read, not change, because the whole school shares them |
 | Terms and semesters | Creates, changes, opens, closes and deletes those of their own division (§9.6) |
@@ -900,13 +901,13 @@ Fields:
 - id
 - school_id
 - name
-- code
+- code (optional, `null` when there is none)
 - description
-- level (`JHS`, `SHS`, `BOTH`)
+- level (`JHS`, `SHS`)
 - category (`CORE`, `SCIENCE`, `BUSINESS`, `GENERAL_ARTS`, `VISUAL_ARTS`, `HOME_ECONOMICS`, `AGRICULTURE`, `TECHNICAL`; replaces `is_core`)
 - status
 
-Names and codes are unique in a school. `level` cannot change while classes take the subject (`409`).
+A subject belongs to one division. One that is taught in both, such as English, is entered once for each. Names and codes are unique within a division. A `JHS` subject is always `CORE`: the elective categories follow SHS programmes, so any other category returns `422` on `category`. `level` cannot change while classes take the subject (`409`).
 
 ### 9.10 Class Subject
 
@@ -1520,7 +1521,7 @@ Teachers are assigned to subjects through `PUT /class-subjects/{class_subject_id
 
 `PUT /class-subjects/{class_subject_id}/teacher` body: `{ "teacher_id": "<uuid>" }`, or `null` to leave the subject without a teacher. It returns the same item. The teacher must belong to the school and be active.
 
-`POST /class-subjects` body: `{ "class_id": "<uuid>", "subject_id": "<uuid>", "academic_year_id": "<uuid>" }`. It returns the same item, without a teacher. The subject must be active and of the class's division or `BOTH` (`422`). A subject the class already takes returns `409`.
+`POST /class-subjects` body: `{ "class_id": "<uuid>", "subject_id": "<uuid>", "academic_year_id": "<uuid>" }`. It returns the same item, without a teacher. The subject must be active and of the class's division (`422`). A subject the class already takes returns `409`.
 
 `PATCH /subjects/{subject_id}` takes any field of §9.9, including `status`. A name or code in use returns `409` with `details` on the field.
 
@@ -2770,4 +2771,20 @@ An admin with one division does this for their division only. Opening the year s
 
 ---
 
-**End of AkuClass Frontend–Backend API Contract — Version 2.0 Draft**
+# 34. Changes in v2.1 (Change Proposal 013)
+
+Raised on 2026-12-24 while trying subjects on the real backend. Approved.
+
+| # | Change | Why | Where |
+|---|---|---|---|
+| 1 | A subject's `code` is optional. | Not every school uses codes | §9.9 |
+| 2 | A subject's `level` is `JHS` or `SHS`. `BOTH` is removed. A subject taught in both divisions is entered once for each. | Each division sees and manages only its own subjects | §7.5, §9.9, §10.5 |
+| 3 | Subject names and codes are unique within a division, not within the school. | Both divisions can have a subject called English | §9.9 |
+| 4 | A `JHS` subject is always `CORE`. The form shows categories only for SHS. | The elective categories are SHS programmes | §9.9 |
+| 5 | A class can take only subjects of its own division. | Follows from 2 | §10.5 |
+
+In a combined school, an admin of both divisions chooses JHS or SHS for each subject. Everyone else has one division, so the form does not ask. This replaces what §25 and §27 say about subjects of level `BOTH`. Admin scopes and teacher levels keep `BOTH`.
+
+---
+
+**End of AkuClass Frontend–Backend API Contract — Version 2.1 Draft**

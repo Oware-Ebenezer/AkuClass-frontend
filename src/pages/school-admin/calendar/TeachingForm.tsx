@@ -86,5 +86,5 @@ export function TeachingForm({ locked, ...props }: Props) {
   const failed = [teaching, subjects, teachers].find((x) => x.error);
   if (failed?.error) return <Card><ErrorState title="Unable to load the teachers" message={`${failed.error.message} Please try again.`} onRetry={failed.reload} /></Card>;
   if (!teaching.data || !subjects.data || !teachers.data) return <Card><TextSkeleton label="Loading teachers…" lines={6} /></Card>;
-  return <Form teaching={teaching.data} teachers={teachers.options} subjects={subjects.data.filter((s) => s.level === 'BOTH' || s.level === cls.division).map((s) => ({ value: s.id, label: s.name }))} {...props} />;
+  return <Form teaching={teaching.data} teachers={teachers.options} subjects={subjects.data.filter((s) => s.level === cls.division).map((s) => ({ value: s.id, label: s.name }))} {...props} />;
 }

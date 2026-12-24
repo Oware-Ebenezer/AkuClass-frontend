@@ -78,7 +78,7 @@ export async function studentSummary(): Promise<StudentSummary> {
   await delay();
   needAdmin();
   const mine = visibleStudents();
-  const avg = mine.length ? mine.reduce((sum, s) => sum + s.attendance_rate, 0) / mine.length : 0;
+  const avg = mine.length ? mine.reduce((sum, s) => sum + (s.attendance_rate ?? 0), 0) / mine.length : 0;
   return {
     total: mine.length, jhs: mine.filter((s) => s.division === 'JHS').length, shs: mine.filter((s) => s.division === 'SHS').length,
     enrolled_this_term: 18, average_attendance: Math.round(avg * 10) / 10, attendance_change: 1.2,
@@ -145,13 +145,12 @@ export async function studentDetail(id: string): Promise<StudentDetail> {
   const { s, years, readable } = readableStudent(id);
   const n = numberOf(s);
   const label = (y: Year) => { const level = y.class_name.match(/\d/)?.[0]; return level ? `${y.division === 'JHS' ? 'Junior High School' : 'Senior High School'} ${level} (${y.class_name})` : y.class_name; };
-  const month = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
   const enrollment_history = years.map((y, i) => {
     const year = yearById(y.academic_year_id);
     const is_current = y.academic_year_id === activeYear()?.id;
     return {
       id: `h${i + 1}`, academic_year_id: y.academic_year_id, academic_year: y.academic_year, class_name: label(y), division: y.division, class_teacher: CLASS_TEACHERS[i % CLASS_TEACHERS.length],
-      period: !year ? '' : is_current ? `Started ${month(year.start_date)}` : `${month(year.start_date)} – ${month(year.end_date)}`, is_current, outcome: y.outcome,
+      start_date: year?.start_date ?? `${y.academic_year.slice(0, 4)}-09-01`, end_date: is_current ? null : year?.end_date ?? `${y.academic_year.slice(5)}-07-31`, is_current, outcome: y.outcome,
     };
   });
   if (teacherNow() && !hasWholeClass(s.class_id!)) return { ...onTheRoll(s), academic_year: years[0].academic_year, enrollment_history } as StudentDetail;
@@ -207,7 +206,7 @@ export async function patchStudent(id: string, p: StudentPatch): Promise<void> {
     display_name: [names.first_name, names.other_names, names.last_name].filter(Boolean).join(' '),
     admission_number: p.admission_number ?? s.admission_number, gender: p.gender ?? s.gender, email: p.email === undefined ? s.email : p.email ?? '',
   });
-  updateAccount(id, { display_name: s.display_name, email: s.email.toLowerCase() || null });
+  updateAccount(id, { display_name: s.display_name, email: s.email?.toLowerCase() || null });
   sortByName();
 }
 

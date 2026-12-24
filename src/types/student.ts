@@ -11,13 +11,13 @@ export interface Student {
   id: string;
   admission_number: string;
   display_name: string;
-  email: string;
+  email: string | null;
   photo_url: string | null;
   division: Division; // of the latest enrollment
   class_id: string | null; // null until an admin places the student in the active year (contract §9.8)
   class_name: string | null;
   gender: Gender;
-  attendance_rate: number; // cumulative, NOT today's attendance
+  attendance_rate: number | null; // cumulative, NOT today's attendance; null while no register was taken
   status: AccountStatus;
   last_year?: { class_name: string; outcome: Outcome | null } | null; // on a class roll only (contract §10.4)
 }
@@ -38,8 +38,8 @@ export interface StudentSummary {
   jhs: number;
   shs: number;
   enrolled_this_term: number;
-  average_attendance: number;
-  attendance_change: number;
+  average_attendance: number | null; // both null while no register was taken
+  attendance_change: number | null;
 }
 
 export interface SchoolClass { id: string; name: string; division: Division; }
@@ -75,8 +75,9 @@ export interface EnrollmentRecord {
   academic_year: string;
   class_name: string;
   division: Division;
-  class_teacher: string;
-  period: string;
+  class_teacher: string | null;
+  start_date: string;
+  end_date: string | null; // null while the student is in this class
   is_current: boolean;
   outcome: Outcome | null;
 }

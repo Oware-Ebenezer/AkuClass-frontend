@@ -20,9 +20,11 @@ import { SchoolStatusModal } from './SchoolStatusModal';
 
 function SchoolView({ school: s, onChanged }: { school: SchoolDetail; onChanged: () => void }) {
   const [open, setOpen] = useState<'edit' | 'status' | null>(null);
-  const saved = () => { setOpen(null); onChanged(); };
   // The warnings are worked out by the backend, for the dashboard (contract §10.12).
-  const warnings = useAsync(getPlatformDashboard, JSON.stringify(s)).data?.attention.find((a) => a.school.id === s.id)?.reasons ?? [];
+  const platform = useAsync(getPlatformDashboard);
+  const warnings = platform.data?.attention.find((a) => a.school.id === s.id)?.reasons ?? [];
+  const changed = () => { platform.reload(); onChanged(); };
+  const saved = () => { setOpen(null); changed(); };
   return (
     <PageContainer title={s.name} description={`${s.code} · ${SCHOOL_TYPE_LABEL[s.school_type]}`}
       eyebrow={<><Link to="/platform/schools" className="hover:text-teal">Schools</Link><Icon name="chevron_right" size={14} /><span className="text-charcoal">{s.name}</span></>}
@@ -42,7 +44,7 @@ function SchoolView({ school: s, onChanged }: { school: SchoolDetail; onChanged:
         <StatTile label="Active Teachers" icon="person_apron" value={s.counts.teachers.toLocaleString()} />
         <StatTile label="Active Admins" icon="admin_panel_settings" value={s.counts.active_admins} />
       </div>
-      <SchoolAdminsCard school={s} onChanged={onChanged} />
+      <SchoolAdminsCard school={s} onChanged={changed} />
       <Card className="space-y-5">
         <div className="flex items-center justify-between gap-2"><CardTitle icon="apartment">School Details</CardTitle><Link to={`/platform/audit-log?school_id=${encodeURIComponent(s.id)}`} className="text-xs font-semibold text-teal hover:text-teal-dark">View activity</Link></div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">

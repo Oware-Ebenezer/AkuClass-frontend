@@ -107,14 +107,26 @@ describe('subjects', () => {
   it('lets a head change only subjects of their own division', async () => {
     as(JHS_HEAD);
     const all = (await querySubjects(page)).data;
-    await expect(patchSubject(all.find((s) => s.level === 'BOTH')!.id, { name: 'X' })).rejects.toMatchObject(OUT_OF_SCOPE);
-    const taken = all.find((s) => s.level === 'JHS' && s.class_count > 0)!;
+    await expect(patchSubject('physics', { name: 'X' })).rejects.toMatchObject({ status: 404 });
+    const taken = all.find((s) => s.code !== 'ENG' && s.class_count > 0)!;
     await expect(patchSubject(taken.id, { code: 'eng' })).rejects.toMatchObject(duplicate('code'));
     await patchSubject(taken.id, { name: 'Renamed Subject' });
     const cls = classOptions();
     expect((await Promise.all(cls.map((c) => classSubjects(c.id)))).flat().some((x) => x.subject.name === 'Renamed Subject')).toBe(true);
     as(BOTH);
     await expect(patchSubject(taken.id, { level: 'SHS' })).rejects.toMatchObject({ status: 409 });
+  });
+  it('keeps the same subject once for each division, and the code optional', async () => {
+    as(BOTH);
+    const english = (await querySubjects({ ...page, search: 'english language' })).data;
+    expect(english.map((s) => s.level).sort()).toEqual(['JHS', 'SHS']);
+    const music = { name: 'Music', code: null, category: 'CORE' as const, description: null };
+    const jhs = await addSubject({ ...music, level: 'JHS' });
+    const shs = await addSubject({ ...music, level: 'SHS' });
+    expect([jhs.code, shs.code]).toEqual([null, null]);
+    await expect(addSubject({ ...music, level: 'JHS' })).rejects.toMatchObject(duplicate('name'));
+    await expect(patchSubject(shs.id, { level: 'JHS' })).rejects.toMatchObject(duplicate('name'));
+    await expect(patchSubject(jhs.id, { category: 'VISUAL_ARTS' })).rejects.toMatchObject({ status: 422, details: [{ field: 'category' }] });
   });
   it('assigns only active subjects of the right division', async () => {
     as(BOTH);

@@ -32,7 +32,7 @@ export function AssignmentHero({ a, onChanged }: { a: AssignmentDetail; onChange
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <AssignmentStatusBadge status={a.status} />
-          <Badge tone="teal">{a.subject.name} ({a.subject.code})</Badge>
+          <Badge tone="teal">{a.subject.name}{a.subject.code && ` (${a.subject.code})`}</Badge>
           <Badge>{a.class.name}</Badge>
           <CategoryBadge category={a.category} />
         </div>

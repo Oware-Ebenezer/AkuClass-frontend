@@ -23,7 +23,7 @@ export function SubjectDetailsModal({ subjectId, onClose }: { subjectId: string 
       {s && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {s.description && <Field label="Description" className="sm:col-span-2">{s.description}</Field>}
-          <Field label="Code"><b>{s.code}</b></Field>
+          <Field label="Code">{s.code ? <b>{s.code}</b> : 'None'}</Field>
           {combinedSchool && <Field label="School Level"><LevelBadge level={s.level} /></Field>}
           <Field label="Category">{CATEGORY_LABEL[s.category]}</Field>
           <Field label="Status"><Badge dot tone={s.status === 'ACTIVE' ? 'teal' : 'neutral'}>{s.status === 'ACTIVE' ? 'Active' : 'Inactive'}</Badge></Field>

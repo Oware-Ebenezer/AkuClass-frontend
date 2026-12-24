@@ -27,14 +27,14 @@ const columnsFor = (onChanged: () => void): Column<Student>[] => [
   { key: 'gender', header: 'Gender', render: (s) => <span className="text-charcoal-lighter">{GENDER_LABEL[s.gender]}</span> },
   {
     key: 'attendance', header: 'Attendance', className: 'whitespace-nowrap',
-    render: (s) => (
+    render: (s) => (s.attendance_rate === null ? <span className="text-charcoal-muted">—</span> : (
       <div className="flex items-center gap-2">
         <div className="h-1.5 w-16 overflow-hidden rounded-full bg-warm-100">
           <div className={`h-full rounded-full ${s.attendance_rate < ATTENDANCE_TARGET_PERCENT ? 'bg-orange' : 'bg-teal'}`} style={{ width: `${s.attendance_rate}%` }} />
         </div>
         <span className="text-[11px] font-bold">{s.attendance_rate.toFixed(1)}%</span>
       </div>
-    ),
+    )),
   },
   { key: 'status', header: 'Status', className: 'whitespace-nowrap', render: (s) => <AccountStatusBadge status={s.status} /> },
   {

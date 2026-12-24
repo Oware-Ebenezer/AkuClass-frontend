@@ -2,7 +2,7 @@ import { PrintDocument, PrintFacts, PrintSection, PrintTable } from '../../../..
 import { GENDER_LABEL, DIVISION_LABEL, STATUS_LABEL } from '../../../../constants/student';
 import { OUTCOME_LABEL } from '../../../../constants/calendar';
 import type { AcademicRecord, StudentDetail } from '../../../../types/student';
-import { formatDate } from '../../../../utils/format';
+import { formatDate, monthRange } from '../../../../utils/format';
 
 const score = (v: number | null, max: number) => (v === null ? '—' : `${v} / ${max}`);
 
@@ -25,7 +25,7 @@ export function AcademicRecordPrint({ student: s, records }: { student: StudentD
       <PrintSection title="Enrollment history">
         <PrintTable
           headers={['Academic year', 'Class', 'Division', 'Class teacher', 'Period', 'Outcome']}
-          rows={s.enrollment_history.map((e) => [e.academic_year, e.class_name, e.division, e.class_teacher, e.period, e.outcome ? OUTCOME_LABEL[e.outcome] : '—'])}
+          rows={s.enrollment_history.map((e) => [e.academic_year, e.class_name, e.division, e.class_teacher ?? '—', monthRange(e.start_date, e.end_date), e.outcome ? OUTCOME_LABEL[e.outcome] : '—'])}
           empty="No enrollment history."
         />
       </PrintSection>
