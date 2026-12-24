@@ -1,19 +1,15 @@
 import { useState } from 'react';
 import { ActionMenu } from '../../../components/ui/ActionMenu';
 import { ConfirmModal } from '../../../components/ui/ConfirmModal';
-import { useSession } from '../../../context/session';
 import { updateSubject } from '../../../services/subjectService';
 import type { SubjectListItem } from '../../../types/subject';
 import { SubjectFormModal } from './SubjectFormModal';
 
 export function SubjectActions({ subject: s, onChanged }: { subject: SubjectListItem; onChanged: () => void }) {
-  const { managesSchool } = useSession();
   const [open, setOpen] = useState<'edit' | 'status' | null>(null);
   const close = () => setOpen(null);
   const done = () => { close(); onChanged(); };
   const active = s.status === 'ACTIVE';
-  // A subject both divisions share is changed only by an admin of both (contract §7.5).
-  if (s.level === 'BOTH' && !managesSchool) return null;
   return (
     <>
       <ActionMenu label={`More actions for ${s.name}`} actions={[

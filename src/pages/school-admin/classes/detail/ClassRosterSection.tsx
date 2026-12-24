@@ -47,8 +47,8 @@ const columnsFor = (onChanged: () => void, isTeacher: boolean): Column<Row>[] =>
   { key: 'id', header: 'Admission No.', className: 'whitespace-nowrap', render: (r) => <span className="text-xs font-semibold text-charcoal-lighter">{r.s.admission_number}</span> },
   { key: 'gender', header: 'Gender', render: (r) => <span className="text-charcoal-lighter">{GENDER_LABEL[r.s.gender]}</span> },
   lastYear,
-  { key: 'attendance', header: 'Attendance', className: 'whitespace-nowrap', render: (r) => (
-    <span className={`font-bold ${r.s.attendance_rate < ATTENDANCE_TARGET_PERCENT ? 'text-orange-dark' : 'text-teal'}`}>{r.s.attendance_rate.toFixed(1)}%</span>
+  { key: 'attendance', header: 'Attendance', className: 'whitespace-nowrap', render: (r) => (r.s.attendance_rate === null ? <span className="text-charcoal-muted">—</span>
+    : <span className={`font-bold ${r.s.attendance_rate < ATTENDANCE_TARGET_PERCENT ? 'text-orange-dark' : 'text-teal'}`}>{r.s.attendance_rate.toFixed(1)}%</span>
   ) },
   { key: 'status', header: 'Status', className: 'whitespace-nowrap', render: (r) => <AccountStatusBadge status={r.s.status} /> },
   { key: 'actions', header: 'Actions', className: 'text-right whitespace-nowrap', render: (r) => (

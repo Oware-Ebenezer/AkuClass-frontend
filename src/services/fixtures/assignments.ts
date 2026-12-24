@@ -46,7 +46,7 @@ function load(): Base[] {
           n, receivedBase: status === 'DRAFT' ? 0 : status === 'CLOSED' ? total : Math.round(total * (0.4 + ((n * 7) % 55) / 100)),
           item: {
             id: `a-${n}`, title: `${p.subject.name} ${CAT_NAME[CATS[n % 5]]} ${Math.ceil(n / 5)}`, category: CATS[n % 5], status,
-            subject: { id: p.subject.id, name: p.subject.name, code: codeOf(p.subject.name) },
+            subject: { id: p.subject.id, name: p.subject.name, code: codeOf(p.subject.id) },
             class: { id: c.id, name: c.name }, teacher: p.teacher ? { id: p.teacher.id, display_name: p.teacher.display_name } : null,
             published_at: status === 'DRAFT' ? null : new Date(new Date(due).getTime() - 7 * DAY).toISOString(), deadline: due,
             max_score: SCORES[n % 3], expected_count: total, received_count: 0,
@@ -178,7 +178,7 @@ export async function addAssignment(p: CreateAssignmentPayload): Promise<Assignm
   if (teacherNow() && teacherNow()?.id !== teacherId) throw outOfScope('You can set work only for the subjects you teach.');
   const n = 100 + extra.length + 1;
   const item: AssignmentListItem = {
-    id: `a-${n}`, title: p.title.trim(), category: p.category, status: 'DRAFT', subject: { id: subjectId, name: pair.subject.name, code: codeOf(pair.subject.name) },
+    id: `a-${n}`, title: p.title.trim(), category: p.category, status: 'DRAFT', subject: { id: subjectId, name: pair.subject.name, code: codeOf(pair.subject.id) },
     class: { id: cls.id, name: cls.name }, teacher: pair.teacher ? { id: pair.teacher.id, display_name: pair.teacher.display_name } : null,
     published_at: null, deadline: p.deadline, max_score: p.max_score, expected_count: roster(cls.id).length, received_count: 0,
   };

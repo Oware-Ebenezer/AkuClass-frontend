@@ -44,12 +44,12 @@ describe('what each admin sees (§7.5, §8.1)', () => {
     await expect(getTimetable('shs-1-business')).rejects.toMatchObject(NOT_FOUND);
   });
 
-  it('shows shared teachers and subjects as BOTH only in a combined school', async () => {
+  it('shows shared teachers as BOTH only in a combined school, and only the subjects of the division', async () => {
     as(JHS_HEAD);
     const shared = (await queryTeachers(page)).data.filter((t) => t.level === 'BOTH');
     expect(shared.length).toBeGreaterThan(0);
     expect(shared.every((t) => t.classes.every((c) => c.name.startsWith('JHS')))).toBe(true);
-    expect((await querySubjects(page)).data.some((s) => s.level === 'BOTH')).toBe(true);
+    expect((await querySubjects(page)).data.every((s) => s.level === 'JHS')).toBe(true);
     as(JHS_ONLY);
     expect((await queryTeachers(page)).data.every((t) => t.level === 'JHS')).toBe(true);
     expect((await querySubjects(page)).data.every((s) => s.level === 'JHS')).toBe(true);
@@ -61,7 +61,6 @@ describe('what one division’s head cannot change (§7.5, §10.10)', () => {
   it('refuses the other division and what the whole school shares', async () => {
     as(JHS_HEAD);
     await expect(addSubject({ ...subject, level: 'SHS' })).rejects.toMatchObject(OUT_OF_SCOPE);
-    await expect(addSubject({ ...subject, level: 'BOTH' })).rejects.toMatchObject(OUT_OF_SCOPE);
     await expect(writeGrading(gradingNow())).rejects.toMatchObject(OUT_OF_SCOPE);
     await expect(removePeriod('activity')).rejects.toMatchObject(OUT_OF_SCOPE);
     for (const audience of ['SCHOOL', 'STAFF', 'SHS'] as const)

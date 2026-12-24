@@ -36,7 +36,7 @@ const columnsFor = (onChanged: () => void): Column<AssignmentListItem>[] => [
     </div>
   ) },
   { key: 'subject', header: 'Subject', className: 'whitespace-nowrap', render: (a) => (
-    <div className="flex items-center gap-2"><span className="rounded bg-warm-100 px-2 py-0.5 text-[11px] font-bold">{a.subject.code}</span><span className="text-xs font-medium">{a.subject.name}</span></div>
+    <div className="flex items-center gap-2">{a.subject.code && <span className="rounded bg-warm-100 px-2 py-0.5 text-[11px] font-bold">{a.subject.code}</span>}<span className="text-xs font-medium">{a.subject.name}</span></div>
   ) },
   { key: 'class', header: 'Class', className: 'whitespace-nowrap', render: (a) => <span className="rounded-md bg-warm-100 px-2.5 py-1 text-[11px] font-bold">{a.class.name}</span> },
   { key: 'teacher', header: 'Teacher', className: 'whitespace-nowrap', render: (a) => a.teacher ? <div className="flex items-center gap-2"><Avatar name={a.teacher.display_name} size={28} /><span className="text-xs font-medium">{a.teacher.display_name}</span></div> : <span className="text-charcoal-muted">—</span> },

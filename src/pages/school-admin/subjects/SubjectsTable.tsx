@@ -14,7 +14,7 @@ export function SubjectsTable({ rows, onView, onChanged }: Props) {
     { key: 'subject', header: 'Subject', render: (s) => (
       <div className="flex flex-col"><span className="font-semibold">{s.name}</span>{s.description && <span className="max-w-xs text-xs text-charcoal-muted">{s.description}</span>}</div>
     ) },
-    { key: 'code', header: 'Code', className: 'whitespace-nowrap', render: (s) => <span className="rounded bg-warm-100 px-2 py-1 text-xs font-bold">{s.code}</span> },
+    { key: 'code', header: 'Code', className: 'whitespace-nowrap', render: (s) => (s.code ? <span className="rounded bg-warm-100 px-2 py-1 text-xs font-bold">{s.code}</span> : <span className="text-charcoal-muted">—</span>) },
     { key: 'level', header: 'School Level', className: 'whitespace-nowrap', render: (s) => <LevelBadge level={s.level} /> },
     { key: 'category', header: 'Category', className: 'whitespace-nowrap', render: (s) => CATEGORY_LABEL[s.category] },
     { key: 'classes', header: 'Class Allocation', className: 'whitespace-nowrap', render: (s) => <><b>{s.class_count}</b> <span className="text-xs text-charcoal-muted">{s.class_count === 1 ? 'class' : 'classes'}</span></> },

@@ -38,8 +38,8 @@ beforeEach(() => {
     ...student, date_of_birth: '2010-01-01', admission_date: '2023-09-08', academic_year: '2025/2026', first_name: 'Kojo', other_names: null, last_name: 'Asare', phone: null, address: null,
     guardian_name: 'G', guardian_relationship: null, guardian_phone: '+233200000000', guardian_email: null, guardian_address: null,
     enrollment_history: [
-      { id: 'h1', academic_year_id: 'y26', academic_year: '2026/2027', class_name: 'SHS 1', division: 'SHS', class_teacher: 'T', period: '', is_current: true, outcome: null },
-      { id: 'h2', academic_year_id: 'y25', academic_year: '2025/2026', class_name: 'JHS 3A', division: 'JHS', class_teacher: 'T', period: '', is_current: false, outcome: 'COMPLETED' },
+      { id: 'h1', academic_year_id: 'y26', academic_year: '2026/2027', class_name: 'SHS 1', division: 'SHS', class_teacher: null, start_date: '2026-09-01', end_date: null, is_current: true, outcome: null },
+      { id: 'h2', academic_year_id: 'y25', academic_year: '2025/2026', class_name: 'JHS 3A', division: 'JHS', class_teacher: 'T', start_date: '2025-09-01', end_date: '2026-07-31', is_current: false, outcome: 'COMPLETED' },
     ],
   });
 });

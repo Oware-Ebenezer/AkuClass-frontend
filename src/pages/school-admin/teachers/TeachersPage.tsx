@@ -15,6 +15,7 @@ import { useSession } from '../../../context/session';
 import { useAsync } from '../../../hooks/useAsync';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { listSubjects } from '../../../services/subjectService';
+import { subjectOptions } from '../../../utils/subjects';
 import { getTeacherCounts, listTeachers } from '../../../services/teacherService';
 import type { TeacherCreateResult, TeacherListParams } from '../../../types/teacher';
 import { TeacherFilters, type TeacherFilterState } from './TeacherFilters';
@@ -64,7 +65,7 @@ export default function TeachersPage() {
       </>}
     >
       {c && <TeacherSummaryBand counts={c} />}
-      <TeacherFilters value={filters} subjectOptions={(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name }))} onChange={change} onClear={clear} />
+      <TeacherFilters value={filters} subjectOptions={subjectOptions(subjects.data ?? [])} onChange={change} onClear={clear} />
 
       <div className="flex flex-wrap items-center gap-2 px-1">
         <span className="text-sm font-semibold">{data && !error ? `${data.pagination.total} teachers` : 'Teachers'}</span>

@@ -17,7 +17,12 @@ import { studentsFixture, tempPassword } from './students';
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 export const JHS_SUBJECTS = ['Mathematics', 'English Language', 'Integrated Science', 'Social Studies', 'ICT', 'Basic Design & Tech (BDT)', 'Ghanaian Language (Twi)', 'French', 'Religious & Moral Education', 'Creative Arts'];
 export const SHS_SUBJECTS = ['Core Mathematics', 'English Language', 'Physics', 'Chemistry', 'Biology', 'Economics', 'Government', 'Literature in English', 'Business Management', 'Elective Mathematics'];
-export const subjectsFixture: Subject[] = [...new Set([...JHS_SUBJECTS, ...SHS_SUBJECTS])].map((name) => ({ id: slug(name), name }));
+// English is taught in both divisions, so it is there twice.
+export const subjectsFixture = [
+  ...JHS_SUBJECTS.map((name) => ({ id: slug(name), name, level: 'JHS' as Division })),
+  ...SHS_SUBJECTS.map((name) => ({ id: JHS_SUBJECTS.includes(name) ? `${slug(name)}-shs` : slug(name), name, level: 'SHS' as Division })),
+];
+const named = ({ id, name }: Subject): Subject => ({ id, name });
 
 const allowed = (subject: string, division: Division) => listOf(division).includes(subject);
 const EXTRA = ['Mr. Kwabena Nkrumah', 'Mrs. Rita Opoku', 'Mr. Eric Yeboah', 'Mrs. Gifty Ansah', 'Mr. Michael Adjei', 'Mrs. Patience Larbi',
@@ -52,7 +57,7 @@ function data() {
     const uniq = [...new Map(picks.map((c) => [c.id, c])).values()];
     const names = [...new Set(uniq.map((c) => c.division))].map((d) => listOf(d)[(k * 3 + (d === 'SHS' ? 1 : 0)) % 10]);
     for (const c of uniq) for (const name of new Set(names)) {
-      if (allowed(name, c.division)) links.push({ id: `${c.id}:${slug(name)}:${id}`, class_id: c.id, subject: subjectsFixture.find((x) => x.name === name)!, teacher_id: id });
+      if (allowed(name, c.division)) links.push({ id: `${c.id}:${slug(name)}:${id}`, class_id: c.id, subject: named(subjectsFixture.find((x) => x.name === name && x.level === c.division)!), teacher_id: id });
     }
   }
   store = { people, links };
@@ -154,7 +159,7 @@ let linkSeq = 0;
 export function setTeaching(classId: string, p: TeachingPlan) {
   const teacher = data().people.find((t) => t.id === p.class_teacher_id);
   allClasses.find((c) => c.id === classId)!.class_teacher = teacher ? { id: teacher.id, display_name: nameOf(teacher) } : null;
-  data().links = [...data().links.filter((l) => l.class_id !== classId), ...p.subjects.map((s) => ({ id: `${classId}:${s.subject_id}:y${++linkSeq}`, class_id: classId, subject: subjectsFixture.find((x) => x.id === s.subject_id)!, teacher_id: s.teacher_id }))];
+  data().links = [...data().links.filter((l) => l.class_id !== classId), ...p.subjects.map((s) => ({ id: `${classId}:${s.subject_id}:y${++linkSeq}`, class_id: classId, subject: named(subjectsFixture.find((x) => x.id === s.subject_id)!), teacher_id: s.teacher_id }))];
 }
 /** Tells both teachers when one replaces the other during a term (contract §9.22). */
 function tellChange(classId: string, what: string, from: string | null | undefined, to: string | null) {

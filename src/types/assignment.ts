@@ -12,7 +12,7 @@ export interface AssignmentListItem {
   title: string;
   category: AssignmentCategory;
   status: AssignmentStatus;
-  subject: { id: string; name: string; code: string };
+  subject: { id: string; name: string; code: string | null };
   class: { id: string; name: string };
   teacher: { id: string; display_name: string } | null;
   published_at: string | null;

@@ -2,6 +2,7 @@ import { Badge } from '../../../../components/ui/Badge';
 import { Card } from '../../../../components/ui/Card';
 import { OUTCOME_LABEL } from '../../../../constants/calendar';
 import type { EnrollmentRecord } from '../../../../types/student';
+import { monthRange } from '../../../../utils/format';
 import { CardTitle } from './StudentInformationCard';
 
 export function EnrollmentHistoryCard({ history }: { history: EnrollmentRecord[] }) {
@@ -18,7 +19,7 @@ export function EnrollmentHistoryCard({ history }: { history: EnrollmentRecord[]
               <Badge tone={h.is_current ? 'teal' : 'neutral'}>{h.is_current ? 'Current' : h.outcome ? OUTCOME_LABEL[h.outcome] : 'Ended'}</Badge>
             </div>
             <p className={`mt-0.5 text-sm ${h.is_current ? 'font-medium' : 'text-charcoal-lighter'}`}>{h.class_name}</p>
-            <p className="mt-1 text-xs text-charcoal-muted">Class Teacher: {h.class_teacher} • {h.period}</p>
+            <p className="mt-1 text-xs text-charcoal-muted">{h.class_teacher && `Class Teacher: ${h.class_teacher} • `}{monthRange(h.start_date, h.end_date)}</p>
           </li>
         ))}
       </ol>

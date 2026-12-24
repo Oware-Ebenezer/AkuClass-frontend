@@ -81,6 +81,24 @@ describe('a Super Admin', () => {
     await waitFor(() => expect(screen.queryByText(/This school is suspended/)).toBeNull());
   });
 
+  it('is warned at once when nobody manages both divisions any more', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    open('/platform/schools/sch-5');
+    await userEvent.click(await screen.findByRole('button', { name: /Add Admin/ }));
+    await userEvent.type(dialog().getByLabelText(/First Name/), 'Esi');
+    await userEvent.type(dialog().getByLabelText(/Last Name/), 'Addo');
+    await userEvent.type(dialog().getByLabelText(/Email Address/), 'esi.addo@example.com');
+    await press('Save Admin');
+    await screen.findByText('School admin added');
+    await press('Done');
+    await waitFor(() => expect(screen.queryByText(/No active admin/)).toBeNull());
+    await userEvent.click(await screen.findByRole('button', { name: 'More actions for Esi Addo' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Edit admin/ }));
+    await userEvent.selectOptions(dialog().getByLabelText(/Manages/), 'JHS');
+    await press('Save Changes');
+    expect(await screen.findByText(/No admin manages both JHS and SHS/)).toBeTruthy();
+  });
+
   it('is warned before disabling the last admin', async () => {
     open('/platform/schools/sch-2');
     await userEvent.click(await screen.findByRole('button', { name: 'More actions for Abena Badu' }));

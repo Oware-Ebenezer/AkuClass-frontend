@@ -45,7 +45,7 @@ export async function classDetail(id: string): Promise<ClassDetail> {
   const c = allClasses.find((x) => x.id === id);
   if (!c || !canSeeClass(id)) throw new ApiError('not_found', 404, 'RESOURCE_NOT_FOUND', 'Class was not found.');
   if (!hasWholeClass(id)) return counted(c);
-  const rates = studentsFixture.filter((s) => s.class_id === id).map((s) => s.attendance_rate);
+  const rates = studentsFixture.filter((s) => s.class_id === id).map((s) => s.attendance_rate ?? 0);
   const rate = rates.length ? Math.round((rates.reduce((a, b) => a + b, 0) / rates.length) * 10) / 10 : 0;
   return { ...counted(c), attendance_summary: { rate } };
 }

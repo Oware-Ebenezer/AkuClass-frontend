@@ -14,6 +14,12 @@ export function timeAgo(iso: string): string {
   return rtf.format(-Math.round(minutes / 1440), 'day');
 }
 
+/** "Sept 2026 – Jul 2027", or "Since Sept 2026" while it has no end. */
+export function monthRange(start: string, end: string | null): string {
+  const month = (iso: string) => formatDate(iso, { month: 'short', year: 'numeric' });
+  return end ? `${month(start)} – ${month(end)}` : `Since ${month(start)}`;
+}
+
 export function ageFrom(iso: string): number {
   const dob = new Date(iso);
   const now = new Date();

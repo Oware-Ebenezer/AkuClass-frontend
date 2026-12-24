@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import type { Division } from '../../../types';
 import type { MyClass } from '../../../types/teaching';
 import { PageContainer } from '../../../components/layout/PageContainer';
 import { ExportButton } from '../../../components/ExportButton';
@@ -15,6 +16,7 @@ import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { getAssignmentCounts, listAssignments } from '../../../services/assignmentService';
 import { listClasses } from '../../../services/classService';
 import { listSubjects } from '../../../services/subjectService';
+import { subjectOptions } from '../../../utils/subjects';
 import type { AssignmentListParams } from '../../../types/assignment';
 import { AssignmentFilters, type AssignmentFilterState } from './AssignmentFilters';
 import { AssignmentSummaryBand } from './AssignmentSummaryBand';
@@ -23,7 +25,7 @@ import { CreateAssignmentModal } from './CreateAssignmentModal';
 
 const PAGE_SIZE = 10;
 /** The different subjects a teacher teaches: the school's subject list is for admins (contract §7.6). */
-const subjectsIn = (classes: MyClass[]) => [...new Map(classes.flatMap((c) => c.subjects.map((s) => [s.subject.id, s.subject]))).values()];
+const subjectsIn = (classes: MyClass[]) => [...new Map(classes.flatMap((c) => c.subjects.map((s) => [s.subject.id, { ...s.subject, level: c.class.division }]))).values()];
 const initialFilters: AssignmentFilterState = { search: '', class_id: '', subject_id: '', status: '', due: '' };
 
 export default function AssignmentsPage() {
@@ -41,7 +43,7 @@ export default function AssignmentsPage() {
   const list = useAsync(useCallback(() => listAssignments(params), [params]));
   const counts = useAsync(getAssignmentCounts);
   const classes = useAsync(useCallback(() => listClasses({ page: 1, page_size: 100, academic_year_id: year?.id, status: 'ACTIVE' }), [year?.id]));
-  const subjects = useAsync(useCallback((): Promise<{ id: string; name: string }[]> => (isTeacher ? Promise.resolve(subjectsIn(myClasses)) : listSubjects()), [isTeacher, myClasses]));
+  const subjects = useAsync(useCallback((): Promise<{ id: string; name: string; level: Division }[]> => (isTeacher ? Promise.resolve(subjectsIn(myClasses)) : listSubjects()), [isTeacher, myClasses]));
   const canCreate = !isTeacher || myClasses.some((c) => c.subjects.length > 0);
 
   const hasFilters = Boolean(filters.search || filters.class_id || filters.subject_id || filters.status || filters.due);
@@ -63,7 +65,7 @@ export default function AssignmentsPage() {
       </>}
     >
       {counts.data && <AssignmentSummaryBand counts={counts.data} />}
-      <AssignmentFilters value={filters} classOptions={classList.map((c) => ({ value: c.id, label: c.name }))} subjectOptions={(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name }))} onChange={change} onClear={clear} />
+      <AssignmentFilters value={filters} classOptions={classList.map((c) => ({ value: c.id, label: c.name }))} subjectOptions={subjectOptions(subjects.data ?? [])} onChange={change} onClear={clear} />
       <div className="px-1 text-sm font-semibold">{data && !error ? `${data.pagination.total} assignments` : 'Assignments'}</div>
 
       <Card className="overflow-hidden p-0">
