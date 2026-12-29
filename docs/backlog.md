@@ -26,11 +26,10 @@ Each module is done only when it meets contract §21: the real endpoint, the web
 | # | Module | Needs |
 |---|---|---|
 | B2 | Links to choose a new password (§6.11). The rest of sign-in is done. | D4 |
-| B5 | Class teachers and subject teachers. Then also: showing them on classes, subjects and the term-opening window, letting teachers read their classes, subjects and years (§7.6), preparing a new year (§10.21), class teachers in a student's enrollment history, teachers' level, subjects and classes (§10.3), and refusing to let the head of one division change a teacher who also teaches in the other (§7.5). | — |
-| B6 | Attendance. Then also: refusing to delete a term with registers (§9.6), counting registers in the warning about records outside new dates (§9.5), and the attendance figures of students, classes and the student summary, which are `null` until then. | — |
-| B7 | Grading settings, results, release. Then also: the closing check, keeping the grading settings when a term closes (§9.18), and refusing to delete a term with results (§9.6), and the results in a student's academic record (§10.2.2). | B5 |
-| B8 | Timetable and periods | B5 |
-| B9 | Assignments and submissions | B5; D9 for attachments |
+| B6 | Attendance. Then also: refusing to delete a term with registers (§9.6), counting registers in the warning about records outside new dates (§9.5), and the attendance figures of students, classes and the student summary, which are `null` until then; and refusing to change an outcome once the student has a register in the new year (§9.8). | — |
+| B7 | Grading settings, results, release. Then also: the closing check, keeping the grading settings when a term closes (§9.18), refusing to delete a term with results (§9.6), the results in a student's academic record (§10.2.2), the average while a new year is prepared (§10.21), and refusing to change an outcome once the student has a result in the new year (§9.8). | — |
+| B8 | Timetable and periods | — |
+| B9 | Assignments and submissions | D9 for attachments |
 | B10 | Announcements and notifications. Then also: telling teachers when a term opens (§9.22). | — |
 | B11 | Exports | With each module |
 | B12 | Dashboard and summaries | D7 |
